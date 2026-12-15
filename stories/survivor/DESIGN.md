@@ -8762,4 +8762,5 @@ all the work in a batch.")
 
 ### 2026-12-15, 07:37 (call): more ways to find food, not more food. LOGGED, NOT BUILT
 - Tom: "the reason why I suggested that was so that we could have more variety in the ways of getting the food without changing the numbers or the economy ... we added snails and some crabs to the land, but those are the same value as the fish ... So sort of like kind of a bit of a replacement for them." (1) A log two people lift, a snail under it: 2 meals, 1 each, the same rate as a snail. (2) Clams by diving ("I wouldn't say giant clam anymore. Change that to just normal clam."): one more find under the water, worth about a fish. Both come out of the food the island already gives: the daily total does not change.
+- 07:38, Tom: net zero is for these two, not a rule for all new food: "net zero doesn't have to be the rule for any new food ... it depends on tuning."
 
