@@ -8683,3 +8683,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:26 to 06:27 (call): games and events stay separate. LOGGED
 - Tom: "The game would keep track of who wins. And the game is an event. And then after the event, it would be up to the host to put the results in how they go ... I don't see a reason why the games and the events have to be like that integrated." After the merge Who won lists players; the host taps the winner. The game's first finisher pre-fills Who won, the host can change it (Tom: "Leaving it in is good").
 
+### 2026-12-15, 06:30 (call): individual reward, bring someone along. LOGGED, NOT BUILT
+- After the merge the host taps the reward winner; they get a prompt on their screen to pick who comes along, up to a number the host sets (default 1 (C)); the prize goes to all of them. Tom: "Yes, that works."
+
