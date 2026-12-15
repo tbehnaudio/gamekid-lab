@@ -97,9 +97,13 @@
      OTHER (the host applies it by hand). WHEN: its window at Tribal (before the vote, at the booth, after the votes before the read).
      UNTIL: how long it is good. target: it asks on whom. The host's advantage builder (Items) sets each; these are the defaults. */
   const POWERS = {
-    effects: { idol: { name: 'Idol', when: 'after', target: true }, extra: { name: 'Extra vote', when: 'booth' }, steal: { name: 'Steal a vote', when: 'before', target: true },
-      block: { name: 'Block a vote', when: 'before', target: true }, swp: { name: 'Safety without power', when: 'before' }, other: { name: 'Other (by hand)', when: 'after' } },
-    when: [['before', 'Before the vote'], ['booth', 'At the booth'], ['after', 'After the votes']],
+    /* revote: good through a revote too (Tom, 2026-12-15, 04:59: the builder's THROUGH A REVOTE; Block yes, Extra vote no (C), Steal no (C)).
+       Block a vote is played BEFORE TRIBAL by default: told to production, the host sets it (the modern show; 05:02); "before" is the old,
+       announced way. */
+    effects: { idol: { name: 'Idol', when: 'after', target: true }, extra: { name: 'Extra vote', when: 'booth', revote: false }, steal: { name: 'Steal a vote', when: 'before', target: true, revote: false },
+      block: { name: 'Block a vote', when: 'pretc', target: true, revote: true }, swp: { name: 'Safety without power', when: 'before' }, other: { name: 'Other (by hand)', when: 'after' } },
+    when: [['pretc', 'Before Tribal'], ['before', 'Before the vote'], ['booth', 'At the booth'], ['after', 'After the votes']],
+    clipSecs: 5,                                                         // the booth confessional: one take, this long at most (C) (2026-12-15, 05:13)
     until: [['f5', 'The final five'], ['merge', 'The merge'], ['season', 'The end']],
     untilDefault: 'f5',
     sitdOdds: 6                                                          // Shot in the Dark: one in six is safe (the show's)

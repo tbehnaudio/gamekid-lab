@@ -128,25 +128,49 @@
     /* NO VOTE (Tom, 2026-12-11: "someone who loses their vote still gets up and pretends like they're going to go vote"; "a message that pops up
        that says, 'You have no vote' ... And then they have to press OK, and then they go sit back down"). They walked up like anyone; the
        pause at the booth is theirs. */
-    if (d.none) { await G.say('YOU HAVE NO VOTE'); if (chan) chan.postMessage({ t: 'voted', by: d.by, none: true }); return; }
-    const played = [];                                              // a booth advantage (an extra vote): asked first (2026-12-14)
+    /* BLOCKED (Tom, 2026-12-15, 05:02: the show's way): only they see it, and it never says who. Holding an Extra vote, they may play it and
+       cast one vote (the show since 47; 05:03). */
+    let played = [];
+    if (d.none) { await G.say(d.blocked ? 'YOUR VOTE HAS BEEN BLOCKED' : 'YOU HAVE NO VOTE');
+      const ex = d.blocked ? (d.powers || []).find(q => q.eff === 'extra') : null;
+      if (!ex || (await G.ask(['PLAY EXTRA VOTE', 'NOT NOW'], { ui: 'journal' })) !== 0) { await clip(d); if (chan) chan.postMessage({ t: 'voted', by: d.by, none: true }); return; }
+      played = [ex.name]; d = Object.assign({}, d, { powers: [], sitd: false, extra: 0, one: true }); }                                              // a booth advantage (an extra vote): asked first (2026-12-14)
     for (const q of d.powers || []) { await G.say(q.name); if ((await G.ask(['PLAY IT', 'NOT NOW'], { ui: 'journal' })) === 0) played.push(q.name); }
-    const more = (d.extra || 0) + played.length;
+    const more = d.one ? 0 : (d.extra || 0) + played.length;   // (an Extra vote played over a block is their one vote)
     pen = { ink: new Set(), writing: true }; G.pointerGrab = true; G.input.clear();
     for (;;) { await G.frame(); const b = G.input.pop(); if (b === 'a') break; if (b === 'b') pen.ink.clear(); }
     pen.writing = false; let i = -1;
     const list = d.sitd ? d.names.concat(['SHOT IN THE DARK']) : d.names;   // the Shot: instead of a vote, once a season (15:57)
     while (i < 0) i = await G.ask(list, { ui: 'journal', rows: Math.min(list.length, 8) });
     const ink = [...pen.ink]; pen = null; G.pointerGrab = false; last = null;
-    if (d.sitd && i === d.names.length) { if (chan) chan.postMessage({ t: 'voted', by: d.by, sitd: true, played }); return; }
+    if (d.exile) { if (chan) chan.postMessage({ t: 'voted', by: d.by, for: d.names[i], exile: true }); return; }   // the Exile ballot: just the name (2026-12-15)
+    if (d.sitd && i === d.names.length) { await clip(d); if (chan) chan.postMessage({ t: 'voted', by: d.by, sitd: true, played }); return; }
     const extra = []; for (let k = 0; k < more; k++) { await G.say('YOUR EXTRA VOTE'); let j = -1; while (j < 0) j = await G.ask(d.names, { ui: 'journal', rows: Math.min(d.names.length, 8) }); extra.push(d.names[j]); }
+    await clip(d);
     if (chan) chan.postMessage({ t: 'voted', by: d.by, for: d.names[i], ink, more: extra, played });
   }
+  /* THE BOOTH CONFESSIONAL (Tom, 2026-12-15, 05:13: "a little like five second thing ... a limit to how long ... it's one take and then, uh,
+     that's it"; 05:17: those with no vote too). Recorded here, so the game holds the limit and the one take; it goes to the host's page with
+     their confessionals (to their Discord confessional channel once the bot is built). G.survivorRecord can be swapped (tests). */
+  G.survivorRecord = G.survivorRecord || async function (secs) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return null;
+    let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return null; }
+    const parts = [], r = new MediaRecorder(st); r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    const done = new Promise(res => { r.onstop = res; }); r.start(); await G.wait(secs * 60); r.stop(); await done; st.getTracks().forEach(t => t.stop());
+    return new Blob(parts, { type: r.mimeType || 'audio/webm' }); };
+  async function clip(d) { if (!d.clip) return;
+    if ((await G.ask(['CONFESSIONAL', 'DONE'], { ui: 'journal' })) !== 0) return;
+    cut = { title: 'ONE TAKE', sub: d.clip + ' SECONDS', t: 0 }; const b = await G.survivorRecord(d.clip); cut = null;
+    if (!b) { await G.say('NO MICROPHONE'); return; }
+    if (chan) chan.postMessage({ t: 'clip', by: d.by, clip: b, secs: d.clip }); }
   /* AN IDOL OR ADVANTAGE, ASKED (Tom, 2026-12-14, 16:00: "They would get a prompt on their screen if they have a qualifying advantage. or
      idol"). Each held one good now: play it or not; on whom, where it asks. The host hears each play; none played, a pass. */
   async function powerAsk(d) { let any = false;
-    for (const q of d.list || []) { await G.say(q.name); if ((await G.ask(['PLAY IT', 'NOT NOW'], { ui: 'journal' })) !== 0) continue;
-      let on = null; if (q.target) { let j = -1; while (j < 0) j = await G.ask(d.names, { ui: 'journal', rows: Math.min(d.names.length, 8) }); on = d.names[j]; }
+    for (const q of d.list || []) {
+      if (q.eff === 'sitd') { await G.say('SHOW YOUR SHOT IN THE DARK'); await G.ask(['SHOW IT'], { ui: 'journal' }); any = true; if (chan) chan.postMessage({ t: 'power', by: d.by, name: q.name }); continue; }   // the show's way: it is shown, unopened (2026-12-15, 05:14)
+      await G.say(q.name); if ((await G.ask(q.eff === 'neck' ? ['KEEP IT', 'GIVE IT'] : ['PLAY IT', 'NOT NOW'], { ui: 'journal' })) !== (q.eff === 'neck' ? 1 : 0)) continue;   // the necklace: keep it, or give it away (05:27)
+      const names = q.eff === 'neck' ? (d.others || d.names) : d.names;
+      let on = null; if (q.target) { let j = -1; while (j < 0) j = await G.ask(names, { ui: 'journal', rows: Math.min(names.length, 8) }); on = names[j]; }
       any = true; if (chan) chan.postMessage({ t: 'power', by: d.by, name: q.name, on }); }
     if (!any && chan) chan.postMessage({ t: 'power', by: d.by, pass: true }); }
   function spend(name) { const f = G.S && G.S.flags; if (!f) return; const N = String(name || '').toUpperCase(), i = (f.finds || []).findIndex(n => String(n.name || '').toUpperCase() === N);   // played: it goes to the host
