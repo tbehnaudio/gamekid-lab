@@ -8741,3 +8741,6 @@ all the work in a batch.")
 - Gap: the reveal is not built (players see no numbers between reveals; the journal's SCORE tab waits). Bridge: the host's Score tool, read out on the call or posted. Still open.
 - Corrected 07:19: Tom's note ("once we start building Discord") was about the jurors. Tom: "all that should be in it is the note. That we need to make sure that the jurors cannot talk to the other players while they're at Ponderosa, only each other." HANDOFF has that note only.
 
+### 2026-12-15, 07:23 (call): the score stays on the host's side. LOGGED
+- No reveal event, no reveal button: "Let's not worry about it. Let's just keep the score tool all on the host side." The host shares scores himself (the call, Discord). Conflict to settle: the journal's SCORE tab (2026-12-14) was for reveals.
+
