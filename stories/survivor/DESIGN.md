@@ -6669,6 +6669,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - 04:52 (call): **Safety without power: straight back to camp.** Claude (the show, as far as known: they leave Tribal before the vote and go
   back to camp alone): a boat home at once, or wait off the set. Tom: "Yeah, stick true to the show." Decided: after the walk-up they
   leave the set and a boat takes them home at once (the trip home already built); the rest come back later.
+- 04:52 to 04:56 (call): **A research pass on the order (Tom: "do a research pass to make sure we have all that in the right order").**
+  Matches the show: Safety without power before the votes are cast, back to camp, no vote; Steal a vote at Tribal before the vote; Extra
+  vote and Shot in the Dark at the booth; the idol after the votes, before the read. The catch: Block a vote, since season 49, must be
+  played before leaving for Tribal, by telling production. Decided (Tom: "Yeah, that sounds right"): (1) a fourth timing in the builder,
+  BEFORE TRIBAL (tell production), Block a vote's default: the player tells production in their confessional and the host sets the block
+  before the vote opens; (2) an extra vote counts in the first vote only, not in a revote (as the show played it). Tom: "when the person who
+  got their vote blocked goes into the voting booth, it will not let them vote ... they'll have a message that says your vote has been
+  blocked." Decided: the blocked player still walks to the booth and reads YOUR VOTE HAS BEEN BLOCKED, and no vote is cast. NOT BUILT.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
