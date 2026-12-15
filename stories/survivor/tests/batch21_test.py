@@ -1,5 +1,5 @@
 """Never back (Tom, 2026-12-15, 10:55): a step waiting on one missing player gets a host button to finish it for them.
-Open their buff (Swap), Count now (the Exile ballot). (Open their scroll, a Shot in the Dark: batch17_test's window.)"""
+Swap: Next without waiting, on leave dealt in; the dig; Count now (the Exile ballot). (Open their scroll, a Shot in the Dark: batch17_test's window.)"""
 from playwright.sync_api import sync_playwright
 import os
 fails = []
@@ -20,14 +20,23 @@ with sync_playwright() as p:
     tool("run"); click("#tab-live [data-ev=swap]")
     ev("() => [...document.querySelectorAll('#tab-live .seg button')].find(b => /Snap/.test(b.textContent)).click()"); pg.wait_for_timeout(200); click("#evbring"); pg.wait_for_timeout(3500)
     click("#tab-live [data-stage=drop]"); click("#evmerge"); pg.wait_for_timeout(600); click("#buffcollect"); click("#buffnext")
+    lv = ev("() => { const S = CREWVIEW.crew.season, c = S.cast[0]; S.leave = S.leave || {}; S.leave[c.id] = true; return c.id; }")
     click("#buffout"); pg.wait_for_timeout(100)
-    btns = ev("() => [...document.querySelectorAll('[data-buffopen]')].map(b => b.getAttribute('data-buffopen'))")
-    ok("waiting buffs: an Open their buff button for each (%d)" % len(btns), len(btns) >= 1, btns)
-    pg.screenshot(path=SH + "1_open_buff.png")
-    if btns:
-        n = btns[0]; ev("(n) => document.querySelector(`[data-buffopen='${n}']`).click()", n); pg.wait_for_timeout(200)
-        o = ev("(n) => { const B = CREWVIEW.crew.buffs, p = CREWVIEW.people.find(q => q.who === n); return !B || B.open[p.cast.id] != null; }", n)
-        ok("the host's tap opens it for them", o)
+    ok("on leave, still dealt a buff (everyone still in the game, 12:38)", ev("(id) => CREWVIEW.crew.buffs.who.includes(id)", lv))
+    ok("nothing waits: Next is there at once", ev("() => !!document.querySelector('#buffgo')"))
+    pg.screenshot(path=SH + "1_buff_next.png")
+    click("#buffgo"); pg.wait_for_timeout(300)
+    st = ev("() => [!CREWVIEW.crew.buffs, !!document.querySelector('#buffnext2'), document.querySelector('#tab-live .c3det') ? document.querySelector('#tab-live .c3det').innerText.slice(0,120) : '']")
+    ok("Next: the new tribes stand, unopened or not (%s)" % st, st[0], st)
+    ev("() => { delete CREWVIEW.crew.season.leave; }")
+    # ---- the dig: risked, no result, after time and grace: the vote is lost
+    n = ev("() => CREWVIEW.people.find(p => p.cast).who")
+    ev("(n) => { const T = window.SURVIVOR_CATALOG.TUNE.dig.secs; CREWVIEW.crew.jour = { id: 'jt', who: [n], answers: { [n]: 'risk' }, result: {}, phase: 'over', t0: Date.now() - (T + 7) * 1000 }; }", n)
+    for i in range(20):
+        pg.wait_for_timeout(300)
+        if ev("() => CREWVIEW.crew.jour.result && Object.keys(CREWVIEW.crew.jour.result).length"): break
+    ok("the dig: risked and silent, time up: LOST VOTE", ev("(n) => CREWVIEW.crew.jour.result[n] === 'lost' && CREWVIEW.people.find(p => p.who === n).cast.lostVote === true", n))
+    ev("() => { CREWVIEW.crew.jour = null; }")
     # ---- the Exile ballot, Count now
     tool("run"); pg.click("#tab-live [data-ev=exile]"); pg.wait_for_timeout(300); pg.click("#tab-live [data-stage=decide]"); pg.wait_for_timeout(300)
     pg.click("#exballot"); seen = False
