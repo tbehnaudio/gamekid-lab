@@ -8690,3 +8690,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:32 (call): fire-making pick stays with the host. LOGGED
 - On the show the final immunity winner names who they save out loud at Tribal. Tom: "Yeah, it should stay like that." The host asks, the winner says it on the call, the host taps the two safe (as built).
 
+### 2026-12-15, 06:34 (call): removed after the merge, jury or gone. LOGGED, NOT BUILT
+- The show decides a quit or medical exit's jury place case by case. Removing someone after the merge gives two buttons: To the jury or Gone. Tom: "Yeah, that works."
+
