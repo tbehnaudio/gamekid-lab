@@ -134,7 +134,7 @@ See it all on `survivor_balance.html`.
 - No quit button. The host removes. A removed player's torch leaves with no snuff.
 - On leave (the host's, for real life): no head count, no food average, no vote against them. Sit out is one challenge.
 - Juror mode (BUILT 2026-12-14): at Ponderosa no belly, no thirst, no bars; held inside Ponderosa's edge.
-- TODO: before the jury, a last confessional in the dark. Jurors go to Ponderosa, talk only to jurors and the host, and get the jury screen.
+- Before the jury or gone, a last confessional (BUILT 2026-12-15: LAST WORDS, the booth's one-take clip). Jurors go to Ponderosa, talk only to jurors and the host, and get the jury screen.
 
 ## Food and the belly
 - Belly runs day and night. Shown as signal bars. Target: about two meals a day, four or five to stay high.

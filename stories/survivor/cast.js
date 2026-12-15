@@ -112,6 +112,7 @@
       else if (d.cmd === 'cut') { cut = { title: d.title, sub: d.sub || '', t: 0 }; await G.wait(210); cut = null; }
       else if (d.cmd === 'snuff') { if (G.tribalSnuff) G.tribalSnuff(d.stage); if (d.stage === 'out') await G.wait(30); }   // voted out at Tribal: up with your torch, then it is snuffed (data.js)
       else if (d.cmd === 'booth') await booth(d);
+      else if (d.cmd === 'lastwords') await clip(Object.assign({ last: true }, d));   // voted out: last words (2026-12-15)
       else if (d.cmd === 'power') await powerAsk(d);
       else if (d.cmd === 'spend') spend(d.name);
       else if (d.cmd === 'vote') { G.survivorVotesRead = Date.now(); shown = { title: d.title, name: d.name, ink: d.ink || null }; await G.wait(190); shown = null; }   // (the votes are being read: idols and advantages can't be given now)
@@ -161,10 +162,11 @@
     const done = new Promise(res => { r.onstop = res; }); r.start(); await G.wait(secs * 60); r.stop(); await done; st.getTracks().forEach(t => t.stop());
     return new Blob(parts, { type: r.mimeType || 'audio/webm' }); };
   async function clip(d) { if (!d.clip) return;
+    if (d.last) await G.say('LAST WORDS');
     if ((await G.ask(['CONFESSIONAL', 'DONE'], { ui: 'journal' })) !== 0) return;
     cut = { title: 'ONE TAKE', sub: d.clip + ' SECONDS', t: 0 }; const b = await G.survivorRecord(d.clip); cut = null;
     if (!b) { await G.say('NO MICROPHONE'); return; }
-    if (chan) chan.postMessage({ t: 'clip', by: d.by, clip: b, secs: d.clip }); }
+    if (chan) chan.postMessage({ t: 'clip', by: d.by, clip: b, secs: d.clip, last: !!d.last }); }
   /* AN IDOL OR ADVANTAGE, ASKED (Tom, 2026-12-14, 16:00: "They would get a prompt on their screen if they have a qualifying advantage. or
      idol"). Each held one good now: play it or not; on whom, where it asks. The host hears each play; none played, a pass. */
   async function powerAsk(d) { let any = false;
