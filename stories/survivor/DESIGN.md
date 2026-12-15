@@ -8757,3 +8757,6 @@ all the work in a batch.")
 ### 2026-12-15, 07:32 (call): own-time games wait for their game. LOGGED
 - Gap: the own-time part (a window, total or average, the reveal) does not exist. Bridge: none needed yet; the tile hunt is live. Tom: "we'll have to leave that until the game gets made."
 
+### 2026-12-15, 07:33 (call): moving a shelter, the host's. LOGGED
+- Gap: no whole-tribe carry for a shelter (two-person carry is built). Bridge: the host moves any built thing from his map. Tom: "let's leave it for now."
+
