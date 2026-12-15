@@ -6653,6 +6653,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   tests at once on this machine). Night shapes and the snail at night: tests out of date, the game fine: the start's palms moved
   (2026-12-14), so the night test's stones and the snail's square sat on trees; and a torch stays lit until snuffed, so the test puts
   it down to see the dark. All four pass. Every failure from the full test is now fixed or explained.
+- 2026-12-15, 04:12 (call): **Computer players never play idols or advantages.** Tom: "Don't worry about computer players playing
+  advantages. I feel like computer players are mostly there just to test the economy ... and that's about all I care about right now."
+  Decided: they play camp life by the real rules so the economy numbers come out right; idols, advantages and Tribal play are not their
+  job. Replaces RULES' TODO for their hidden powers.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
