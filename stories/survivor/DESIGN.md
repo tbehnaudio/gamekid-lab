@@ -8880,3 +8880,8 @@ all the work in a batch.")
   - A regression from 06:58 ("a power handed over keeps its settings"): the receive line lost its idol, note and known-item branches, so a gift of bamboo (and an idol or note by item) went into the pack as an unknown thing. Restored; give_test and host_tools_test pass, the half-idol join still passes.
   - Stale tests brought up to today's decisions: batch5_host (both To the jury and Gone after the merge), catalog_test (11 foods, clam added), name_tags_test (a tag hidden by touching still counts).
 - hut_break_test: the computer player walked off to a job before the check (not a game bug); the test now holds it still (4 of 4 pass). After the gift fix, every test that touches gifts or packs re-run: all pass.
+
+### 2026-12-15, 15:59 (call): idols and advantages audit; Shot in the Dark gets a "good until". LOGGED, NOT BUILT
+- Audit (code review, not played through): finding, holding, giving (not once the read starts), the four windows, expiry (merge, final five), out of the game takes them along, halves join, Beware's LOST VOTE: all hold. Computer players never pick up or play powers (powersOf is real players only); only matters if the host gives one.
+- Gap (checked against the show): Shot in the Dark is offered at every Tribal until used, to the final four (2026-12-14, 15:57). The show stops it: until the final seven (Survivor 41), the final six (Survivor 42). Bridge: the season's Shot in the Dark switch, which is all or nothing.
+- Tom: "Wouldn't that just be in the settings of the advantage, like when creating it?" Agreed ("go ahead and log that"): Shot in the Dark gets its own "good until", as an idol has, set with the season; default the final six (C, the show's latest).
