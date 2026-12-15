@@ -33,12 +33,12 @@ with sync_playwright() as p:
     ok("out: their mat, set-down backpack and hidden idol are gone; a frond stays; their place in the stand is free (%s)" % hs, not hs["mat"] and not hs["pack"] and not hs["idol"] and hs["frond"] and hs["stand"] == ["SOMEONE"], hs)
     # ---- the player's game: off the island, everything goes
     gs = G("() => { G.survivorOut.outCheck(); const f = G.S.flags; return { mode: f.outDone, fish: f.fish, idol: f.idol, adv: f.advantage, machete: f.machete }; }")
-    ok("off the island (out before the merge): the pack is burned, idol too (%s)" % gs, gs["mode"] == "home" and gs["fish"] == 0 and gs["idol"] == 0 and gs["adv"] == 0, gs)
+    ok("off the island (out before the merge): the pack is burned, idol too (%s)" % gs, str(gs["mode"]).startswith("home|") and gs["fish"] == 0 and gs["idol"] == 0 and gs["adv"] == 0, gs)
     # ---- to the jury: keep the pack, tools go, powers EXPIRED, no giving
     G(fill)
     ev("(n) => { const S = CREWVIEW.crew.season, c = S.cast.find(q => q.name === n); S.merged = { at: Date.now(), from: [] }; c.jury = true; CREWVIEW.strip(n); }", me); pg.wait_for_timeout(1500)
     js = G("() => { G.survivorOut.outCheck(); const f = G.S.flags, sl = G.survivorPackSlots(), idol = sl.find(q => q.name === 'HIDDEN IDOL'); return { mode: f.outDone, fish: f.fish, coconut: f.coconut, idol: f.idol, machete: f.machete, says: idol ? idol.says : null }; }")
-    ok("to the jury: they keep the fish, coconuts and idol; the machete (the tribe's) goes (%s)" % js, js["mode"] == "jury" and js["fish"] == 2 and js["coconut"] == 3 and js["idol"] == 2 and js["machete"] == 0, js)
+    ok("to the jury: they keep the fish, coconuts and idol; the machete (the tribe's) goes (%s)" % js, str(js["mode"]).startswith("jury|") and js["fish"] == 2 and js["coconut"] == 3 and js["idol"] == 2 and js["machete"] == 0, js)
     ok("the idol reads EXPIRED", js["says"] == "EXPIRED.", js["says"])
     gv = G("async () => { const g = G.survivorGive, sl = G.survivorPackSlots().find(q => q.give === 'idol'); let t = ''; const o = G.toast; G.toast = m => { t = m; }; const r = await g.giveFlow(g.giftOf(sl), false); G.toast = o; return [r, t]; }")
     ok("a juror cannot give anything back into the game (%s)" % gv, gv[0] is False and "JURY" in gv[1], gv)
