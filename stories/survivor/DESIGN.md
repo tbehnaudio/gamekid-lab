@@ -6680,6 +6680,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   - 04:57: Tom: "It needs to be how the show does it." Claude had said, from memory, that the show's blocked player never goes up; checked,
     that was wrong: on the show the blocked player gets up to vote and finds the YOUR VOTE IS BLOCKED message, seen only by them, and it
     does not say who blocked them. So Tom's way is the show's: kept, and the message never names who blocked them.
+  - 04:58 to 04:59: a fan wiki says the block extends to a revote if there is a tie. Asked; Tom: "Maybe it can be an option. when you set
+    the advantage." Decided: the builder has THROUGH A REVOTE (yes or no) for a vote advantage. Claude's defaults (C): Block a vote yes
+    (the show's), Extra vote no (as decided 04:56).
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
