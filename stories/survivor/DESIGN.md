@@ -6689,6 +6689,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     the votes are cast. The current one (since its second showing in Survivor 47; Survivor 48 and 49): played BEFORE Tribal, through
     production, and the target finds out only when they enter the voting booth (Survivor 48: "At the voting booth, Sai learns that her vote
     has been blocked"). Nobody else is told, and it does not say who. So the logged way is the show's current way. Kept.
+  - 05:01 to 05:02: Tom: "I don't want extra vote to be default ... revote" (it is not: only Block carries through a revote by default).
+    Then: both versions of Block a vote, logged and built; neither is played at the booth ("what if you vote before?"). Tom: "both versions
+    should be logged and built and then the modern ... way will be the default". Decided: Block a vote has two timings in the builder:
+    BEFORE TRIBAL (the default, the modern way: told to production, the blocked player finds out at the booth) and BEFORE THE VOTE at Tribal
+    (the old way: played at the "Before the vote" button, everyone hears who is blocked, and that player's booth also says so).
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
