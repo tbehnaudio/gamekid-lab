@@ -8782,3 +8782,6 @@ all the work in a batch.")
 ### 2026-12-15, 10:00 (call): players on their own phones, after Friday. LOGGED
 - Gap: the game runs on one device; nothing lets players join from their own phones. Bridge (half): the Dev Room's Firebase sync; the game already talks in messages. Tom: "We'll talk about it later ... We'll have to do it after Friday." Little things only for now.
 
+### 2026-12-15, 10:01 (call): the Exile clue goes in the crate. LOGGED, NOT BUILT
+- Gap: the clue reached the journal the moment the host pressed Send, still in the boat. Tom: "it should be going in the crate." The clue is a note in the Exile crate with the pot, machete and flint; opened, it goes into the journal like any note. Changes batch 17's straight-to-the-journal.
+
