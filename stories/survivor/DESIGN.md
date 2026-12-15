@@ -8772,3 +8772,6 @@ all the work in a batch.")
 - Tom: "Build it with no test, only minimum testing." (1) Score tool: on a kept split, 📮 Post: a page in every player's journal, SCORE, titled with the split, the tribes ranked with that split's total; Posted once done. (2) A snail hidden in a log (Items, Hide, in a log) lifts only with a second player beside it: IT TAKES TWO TO LIFT THIS LOG; lifted, the lifter gets it and the helper gets one too. (3) Clams: a new food (raw and cooked, a crab's numbers for now (C)), placed or hidden under the water by the host like any find. Where logs with snails and clams turn up by themselves, and what they give: the economy and belly tuning.
 - Test: batch19_test.py (host side). Not tested in play: the two-person lift, the posted page in the journal, finding a clam.
 
+### 2026-12-15, 09:56 (call): no microphone at the booth. LOGGED, NOT BUILT
+- Gap: no mic (or permission refused) shows NO MICROPHONE and the clip is lost. Not a typed line instead. Tom: "If there's no mic, then they'll just press OK and then connect a mic if they have it." So: NO MICROPHONE, OK, and back to CONFESSIONAL or DONE; the one take is not used up until something is recorded (C, as Claude reads it).
+
