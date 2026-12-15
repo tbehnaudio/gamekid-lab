@@ -171,7 +171,7 @@ See it all on `survivor_balance.html`.
 - Batches: load, start, nothing added while it cooks. One clock, set by the slowest thing. Stopping restarts it.
 - Hotter fire cooks faster: x1, x1.5, x2. Anyone at the fire can take cooked food out.
 - What is boiled (rice, cassava) needs water in the pot first: 2 canteens a batch (C), poured in one at a time by anyone at the fire (POUR WATER IN). Fish and grubs cook without. Taking the pot off tips the water out. Rice still needs a container to carry it. (Tom, 2026-12-09; built 2026-12-10; replaces one canteen a portion.)
-- TODO: players build the pit from 8 loose stones, one carried at a time.
+- Players build the pit from 8 loose stones (BUILT: BUILDS.pit, catalog.js).
 
 ## Water
 - One well a camp, inside its bounds, at the back, central, on a one-tile path.
@@ -230,7 +230,7 @@ See it all on `survivor_balance.html`.
 - Crate: gear, 4 slots, one thing each. Sack: one food, 18. Basket: a little mixed food. Table: 12 loose things.
 - No container inside a container. None on a table. Players never build crates or sacks.
 - Anyone can carry a container. Contents stay inside. The host can put one thing past full.
-- TODO baskets: small costs 2 fronds (3 slots of 2), big costs 3 (3 slots of 3).
+- Baskets (BUILT, woven: CRAFTS basket_s and basket_l in catalog.js, its costs there; the old 2 and 3 fronds is out of date).
 
 ## Torches
 - Tribal torch: one a player in the whole world. Hands only. Lit at Tribal's fire the first time, then lit until the host snuffs it, everywhere, even in the sea (the host's decision, 2026-12-14). A torch stand keeps it lit. Goes home with its player.
