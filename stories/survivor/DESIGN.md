@@ -8641,3 +8641,6 @@ all the work in a batch.")
 ### 2026-12-15, 05:13 (call): a confessional in the booth. LOGGED, NOT BUILT
 - Tom: "a confessional button inside the voting booth so that they could give a little like five second thing ... a limit to how long they could make that message ... they don't get any retries ... it's one take and then, uh, that's it." 5 seconds (C). Recorded by the game (it holds the limit and the one take), then posted to their Discord confessional channel.
 
+### 2026-12-15, 05:14 (call): Shot in the Dark shown at the idol call. LOGGED, NOT BUILT
+- On the show the player presents the unopened scroll when the host asks for idols or advantages, before the read. Tom: "yes it should be done the way the show does it". Drop the 🎯 button; at 🗿 Idols and advantages they get SHOW YOUR SHOT IN THE DARK, walk up, hand it over; the host opens it.
+
