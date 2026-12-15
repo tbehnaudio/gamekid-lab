@@ -6666,6 +6666,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   the flint, sitting, resting) paid as at camp, alone (Claude's pick). Tom: "Correct. They'll still be able to earn." Decided.
   Tom: "But they wouldn't earn any points from their tribe." Decided: nothing from the tribe's camp while away (no share of its fire,
   seats or shelter); only what they make on Exile themselves.
+- 04:52 (call): **Safety without power: straight back to camp.** Claude (the show, as far as known: they leave Tribal before the vote and go
+  back to camp alone): a boat home at once, or wait off the set. Tom: "Yeah, stick true to the show." Decided: after the walk-up they
+  leave the set and a boat takes them home at once (the trip home already built); the rest come back later.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
