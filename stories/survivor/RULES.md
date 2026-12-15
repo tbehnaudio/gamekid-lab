@@ -147,7 +147,7 @@ See it all on `survivor_balance.html`.
 - Rocks: half domes. A turned rock stays turned till the new day. 24 live a camp, half a grub a player a day (was one: the shore crabs took the other half, 2026-12-11). You cannot tell before turning.
 - Cooked food never spoils.
 - (The drying rack was dropped, 2026-12-11.)
-- TODO: new foods, a snail under a log two people lift, and clams by diving (2026-12-15, 07:37). What they give: the economy and belly tuning.
+- New foods (BUILT batch 19, 2026-12-15): a snail hidden in a log lifts only with a second player beside it, one each; clams, found under the water. The host places them; where they turn up by themselves and what they give: the economy and belly tuning.
 
 ## Fire, pot, flint
 - DECIDED, NOT BUILT (2026-12-10): the fire pays only players who are logged on. Anyone can feed it.
@@ -253,7 +253,7 @@ See it all on `survivor_balance.html`.
 - The rate matters, not the total. Three tiers in every mechanic: easy pays least, hard pays most.
 - A tribe is its colour (2026-12-12): its fire, its camp points and its splits are kept under its colour; the name is a label and can change any time. Colours never change once a season begins; a swap that adds a tribe brings a new colour.
 - Players see no numbers between reveals. Nothing resets: the scoreboard's splits start at zero at each event, and the season total runs on underneath (2026-12-12; was "the score resets after each reveal").
-- The score is the host's only (2026-12-15, 07:23), unless he posts a split (07:25, LOGGED, NOT BUILT): a page in every player's journal SCORE tab, the tribes ranked with that split's own total, never what each thing gave. (Was: score duration a setting; the reveal; the journal.)
+- The score is the host's only (2026-12-15, 07:23), unless he posts a split (07:25, BUILT batch 19: 📮 Post on a kept split): a page in every player's journal SCORE tab, the tribes ranked with that split's own total, never what each thing gave. (Was: score duration a setting; the reveal; the journal.)
 - The journal stays in the backpack (2026-12-14, 15:30): read it only with your pack (on you or at it); never dropped, given or taken. Mail lands in it anywhere; a note picked up away from your pack stays in your hand till you are back with it (C).
 - The journal (BUILT 2026-12-14): the backpack's upper right button (out of the nine squares); a note goes straight into the journal's own Notes section, never a backpack square; tabs down the book's left side, one a section, tap to jump: Notes, Mail, Schedule, Key (confirmed 14:52), and Scores (15:19: each reveal a page there, oldest first).
 - The players' key (decided 2026-12-11, NOT BUILT): the last two pages of the journal. A score sheet (what each thing pays, in points an hour at that season's scale, the belly's steps spelled out) and what each thing is made of. Never anyone's score.

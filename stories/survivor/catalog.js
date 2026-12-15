@@ -41,6 +41,8 @@
     grub_c: { word: 'COOKED GRUB', cat: 'Food, ready to eat', host: 'Cooked grub', pile: 'Cooked grubs', pileAt: 80 },
     crab: { word: 'CRAB', cat: 'Food', host: 'Shore crab', pileAt: 155, pile: 'Crabs', food: {raw: 1, cooked: 2, cook: 3} },   // SHORE CRABS (Tom, 2026-12-11, 03:28): by day on the sand by the water; a snail's twin
     crab_c: { word: 'COOKED CRAB', cat: 'Food, ready to eat', host: 'Cooked crab', pile: 'Cooked crabs', pileAt: 95 },
+    clam: { word: 'CLAM', cat: 'Food', host: 'Clam', pile: 'Clams', pileAt: 157, food: {raw: 1, cooked: 2, cook: 3} },   // CLAMS (Tom, 2026-12-15, 07:37): a find under the water; a crab's twin until the belly tuning (C)
+    clam_c: { word: 'COOKED CLAM', cat: 'Food, ready to eat', host: 'Cooked clam', pile: 'Cooked clams', pileAt: 96 },
     snail_c: { word: 'COOKED SNAIL', cat: 'Food, ready to eat', host: 'Cooked snail', pile: 'Cooked snails', pileAt: 90 },
     cassava_c: { word: 'COOKED CASSAVA', cat: 'Food, ready to eat', host: 'Cooked cassava', pile: 'Cooked cassava', pileAt: 100 },
     chicken_c: { word: 'COOKED CHICKEN', cat: 'Food, ready to eat', host: 'Cooked chicken', pile: 'Cooked chicken', pileAt: 120 },

@@ -102,7 +102,8 @@ window.SURVIVOR_G_JOURNAL = function (HOST) {
   const TAB = { x: 0, y: 8, w: 34, h: 25 };                         // where the tabs sit, in the picture's own pixels (story_art.js draws them)
   function leaves() {
     const by = (a, b) => a.t - b.t, notes = own().slice().sort(by).map(p => ({ kind: 'page', p, tab: 'notes' })), mails = mail().sort(by).map(p => ({ kind: 'page', p, tab: 'mail' }));
-    const reveals = (HOST.F().reveals || []).slice().sort(by).map(p => ({ kind: 'page', p: Object.assign({ mail: true, by: 'THE SCORES' }, p), tab: 'scores' }));   // (the reveal is not built yet: its pages land here)
+    const posted = ((HOST.crew && HOST.crew.posts) || []).map(q => ({ id: q.id, t: q.t, title: String(q.name || '').toUpperCase(), text: (q.ranks || []).map((r, i) => (i + 1) + '. ' + String(r.name).toUpperCase() + '  ' + r.total).join('\n') }));   // a split the host posted (2026-12-15, 07:25)
+    const reveals = (HOST.F().reveals || []).concat(posted).slice().sort(by).map(p => ({ kind: 'page', p: Object.assign({ mail: true, by: 'THE SCORES' }, p), tab: 'scores' }));
     return notes.concat([{ kind: 'blank', tab: 'notes' }], mails.length ? mails : [{ kind: 'empty', text: 'NO MAIL YET', tab: 'mail' }], [{ kind: 'sched', tab: 'sched' }],
       [{ kind: 'sheet', title: 'WHAT PAYS', body: pays, tab: 'key' }, { kind: 'sheet', title: 'WHAT THINGS COST', body: costs, tab: 'key' }], reveals.length ? reveals : [{ kind: 'empty', text: 'NO SCORES YET', tab: 'scores' }]);
   }
