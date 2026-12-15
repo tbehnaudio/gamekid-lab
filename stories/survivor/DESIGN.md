@@ -8838,3 +8838,8 @@ all the work in a batch.")
 
 ### 2026-12-15, 12:21 (call): last words, no mercy. REPLACES 10:37
 - Tom: "Last words are only for a player who got voted out and didn't disconnect, and that's it. No mercy." So Remove, the card's To the jury, and an offline vote-out get no last words, now or at next login. The 10:37 plan is dropped, and so is the Back in exception for last words (10:55). As built: lastWords goes only to a voted-out player, sent once; a player who is not there misses it.
+
+### 2026-12-15, 12:24 (call): the journey dig, a risker who drops. LOGGED, NOT BUILT
+- Gap (checked): at time up the host's page marks LOST VOTE only for a computer player who risked and did not find it; a real player's loss comes from their own game, so a real player who drops keeps their vote. Bridge: a LOST VOTE by hand from Items, if the host notices. Tom: "Yes, that should be patched ... if they disconnect, whether on purpose or on accident, to try to avoid and get out of the challenge, then the timer runs out and they lose the vote anyway."
+- Fill: at time up, anyone who risked and has no result loses their vote, connected or not, marked by the host's page. A few seconds' grace for real players (C), so a find in the last second still counts.
+- Strict but fair (Tom, 12:22): lean strict after the talk with the host, but every case is still thought through; no default that ignores a normal case (a lone player reconnecting to their own game, e.g. on Exile or a solo journey, stays open).
