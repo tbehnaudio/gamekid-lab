@@ -147,7 +147,7 @@ See it all on `survivor_balance.html`.
 - Rocks: half domes. A turned rock stays turned till the new day. 24 live a camp, half a grub a player a day (was one: the shore crabs took the other half, 2026-12-11). You cannot tell before turning.
 - Cooked food never spoils.
 - (The drying rack was dropped, 2026-12-11.)
-- TODO: snail under a log two people lift (2 meals). Giant clams by diving.
+- TODO: snail under a log two people lift (2 meals, 1 each). Clams by diving, worth about a fish. Variety, not more food: out of the island's food as it is (2026-12-15, 07:37).
 
 ## Fire, pot, flint
 - DECIDED, NOT BUILT (2026-12-10): the fire pays only players who are logged on. Anyone can feed it.
@@ -339,7 +339,7 @@ See it all on `survivor_balance.html`.
 - The fishing ladder is about time, not more fish (Tom, 2026-12-09, night): the limit is the shoal coming back, two days after it is emptied (C), whatever the gear. Better gear gets the same fish in less of your time.
 - At the sea: net in hands, else spear, else pole, else net from the pack.
 - Bots with a pole gather twine for a net; an idle tribemate helps cast. (C)
-- Won gear never breaks. TODO made gear breaks after a while. TODO made net must not come early (cost and two people).
+- Won gear never breaks. TODO made gear breaks after a while (for the economy pass, 2026-12-15). TODO made net must not come early (cost and two people).
 - Won spear: steady. Won pole: swings, about the same on average (TODO; the 22 an hour above is out of date).
 - Made pole: 2 bamboo, 3 twine. Float, wait, A when it goes under. Wait 4 to 12 min; 1 in 5 it is 30 to 90 s. About 9 an hour. One fish a trip. Own, not a tribe tool. (C)
 - Bots with Food 2 or 3 and no spear make a pole and fish with it; 85 in 100 bites landed. (C)
