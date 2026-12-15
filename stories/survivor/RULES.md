@@ -360,6 +360,8 @@ See it all on `survivor_balance.html`.
 - Reading: the host taps each parchment. The boot is marked. Unread votes stay hidden.
 - No-show (BUILT 2026-12-14): a player not online at Tribal stays in the event and can be voted for; their seat stays empty for all to see (never a bot); the host marks them Away and casts the vote they sent ahead, a random vote (not themselves, not the immune; in a revote only the tied) (C), or no vote. Their torch is not lit.
 - Tie: revote, the tied do not vote. Still tied: they agree, or draw rocks (the tied are safe, immune players stay out).
+- Vote, send everyone (2026-12-15, 05:10, LOGGED, NOT BUILT): the host presses one button and everyone votes at once, the way the online games run it (Tom: "everyone's online separated from each other. So they send everybody at the same time"). On each screen only you get up and walk to the booth; everyone else stays seated. The host sees each one's state (at the booth, voted, Away) and closes the vote. One at a time stays as an option; send everyone is the default.
+- Booth confessional (2026-12-15, 05:13, LOGGED, NOT BUILT): a confessional button in the booth for a short clip, like the line said to camera on the show. A time limit (5 seconds (C)), one take, no retries. Recorded in the game, so the game holds the limit; it posts to the player's Discord confessional channel. Only production sees it until the host chooses.
 - TODO: jury walks in after the tribe sits. Idol prompt fired by the host after the votes, before the read. First-person voting booth.
 - TODO necklace: worn at Tribal, cannot be stolen, the host may move it until Vote starts, taken back at the next Challenge.
 

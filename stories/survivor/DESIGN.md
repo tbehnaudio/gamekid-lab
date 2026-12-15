@@ -8634,3 +8634,10 @@ all the work in a batch.")
 - 165 tests. Fixed fixtures only: computer players in the bot tests get the casual torch share (the new 5 to 6 sent them to torches first);
   clear spots looked for on the whole island, or 3 by 3 (the woods left fewer open 5 by 5 squares by the start); the fire score is keyed by
   the tribe's colour.
+
+### 2026-12-15, 05:10 (call): everyone votes at once. LOGGED, NOT BUILT
+- Tom: "they release everybody at the same time ... the host doesn't have to send everyone one by one, right? He could just press send everyone to vote, and then from everyone's screen, it could just look like they're the only one getting up to vote, everyone else is sitting down." Default: send everyone. One at a time stays as an option. The host sees who is at the booth, voted, or Away.
+
+### 2026-12-15, 05:13 (call): a confessional in the booth. LOGGED, NOT BUILT
+- Tom: "a confessional button inside the voting booth so that they could give a little like five second thing ... a limit to how long they could make that message ... they don't get any retries ... it's one take and then, uh, that's it." 5 seconds (C). Recorded by the game (it holds the limit and the one take), then posted to their Discord confessional channel.
+
