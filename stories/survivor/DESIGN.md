@@ -8693,3 +8693,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:34 (call): removed after the merge, jury or gone. LOGGED, NOT BUILT
 - The show decides a quit or medical exit's jury place case by case. Removing someone after the merge gives two buttons: To the jury or Gone. Tom: "Yeah, that works."
 
+### 2026-12-15, 06:37 (call): jury or gone, every vote-out after the merge. LOGGED, NOT BUILT
+- The show: 18 players usually means an 8-person jury, so the first one or two out after the merge can miss it. Instead of a jury-size setting, the host decides each time: after the merge, "It's time for you to go" is followed by two buttons, To the jury (the boat to Ponderosa, as built) or Gone (Boot). The same two as a removal after the merge. Tom: "Yes, I want that."
+
