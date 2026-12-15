@@ -1001,12 +1001,14 @@
     L.open = false; L.sold = who; const rec = lotRec(); if (rec) rec.lock = { who };
     hostCmd({ cmd: 'cut', title: 'SOLD TO ' + who.toUpperCase(), sub: L.platter ? '' : ((window.SURVIVOR_CATALOG.THINGS[L.item] || {}).word || L.item) });
     const p = person(who), AS = G.AUCTION_SET, e = gath && gath.list.find(o => o.p === p);
+    if (A.snap) { auGift(who, L.item); lotOff(); A.lot = null; A.fetch = null; save(); say(who + ' buys it for ' + L.price + '.'); return; }   // SNAP (2026-12-15, 12:11): nobody walks; into their pack, the next lot at once
     if (p && rec && AS) {
       if (p.real) { A.fetch = { who, mark: e ? e.mark : null }; hostCmd({ cmd: 'free' }); }
       else { p.hold = true; const take = () => { p.dir = AS.front.face; setTimeout(() => { const r2 = lotRec(); if (r2) { delete r2.veil; save(); } setTimeout(() => { lotOff(); (crew.gifts = crew.gifts || []).push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), to: who, from: 'HOST', item: L.item, t: Date.now() }); save(); if (e && e.mark && !routeTo(p, e.mark)) { p.x = e.mark.x; p.y = e.mark.y; snap(p); } if (e && e.mark) p.then = () => { p.dir = e.mark.face; }; renderPanel(); }, 900); }, 500); };
         if (routeTo(p, AS.front)) p.then = take; else { p.x = AS.front.x; p.y = AS.front.y; snap(p); take(); } }
     } else if (p && !rec) (crew.gifts = crew.gifts || []).push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), to: who, from: 'HOST', item: L.item, t: Date.now() });   // no table on this set: straight into the winner's backpack, as before
     save(); say(who + ' buys it for ' + L.price + '.'); }
+  const auGift = (to, item) => (crew.gifts = crew.gifts || []).push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), to, from: 'HOST', item, t: Date.now() });
   function auctionFetch() {                                       // the lot was taken: the table is clear for the next; the winner goes back to their seat
     const A = crew.auction, L = A && A.lot; if (!L || !L.sold || lotRec()) return;
     const F2 = A.fetch; A.fetch = null; A.lot = null;
@@ -2097,6 +2099,7 @@
       if (!A || !A.paid) return void c3.appendChild(make('p', 'hint', 'Hand out the money first.'));
       if (A.over) return void stat('<b>The auction is over.</b>', 'austat');
       const L = A.lot;
+      { const f0 = make('div', 'field', '<span>How</span>'), sg = segOf([[false, 'Cinematic'], [true, 'Snap']], () => !!A.snap, v => { A.snap = v; save(); }); sg.id = 'ausnap'; f0.appendChild(sg); c3.appendChild(f0); }   // as every event move (12:11)
       if (!L) {
         const ids = Object.keys(TH).filter(k => TH[k].host), f = make('div', 'field', '<span>Lot</span>'), sl = make('select', 'camp'); sl.id = 'aulot';
         ids.forEach(k => { const o = make('option'); o.value = k; o.textContent = TH[k].host; sl.appendChild(o); }); sl.value = es.lot && ids.includes(es.lot) ? es.lot : ids[0]; es.lot = sl.value; sl.addEventListener('change', () => { es.lot = sl.value; }); f.appendChild(sl); c3.appendChild(f);
@@ -2107,7 +2110,7 @@
         return; }
       const rec = lotRec();
       stat('<b>' + esc((TH[L.item] || {}).host || L.item) + '</b>' + (rec && rec.veil ? ' (under the cover)' : '') + '<br>' + (L.sold ? esc(L.sold) + ' is coming up for it.' : L.lead ? esc(L.lead) + ' bids ' + L.price : 'No bid yet.'), 'aulotstat');
-      if (L.sold) return;
+      if (L.sold) { const w = person(L.sold); if (w && w.real && rec) big('Put it in their pack', 'quiet', () => { auGift(L.sold, L.item); lotOff(); auctionFetch(); }, 'aupack'); return; }   // a winner who dropped, or to hurry (12:11)
       if (rec && rec.veil && !L.open) big('Lift the cover', 'quiet', () => { delete rec.veil; save(); renderPanel(); }, 'aulift');   // or walk up and press A (his own game)
       if (!L.open) big('Open the bidding', '', () => { L.open = true; A.who = gath ? gath.list.filter(o => o.p.cast).map(o => o.p.who) : []; save(); renderPanel(); }, 'auopen');
       else { const b = big('SOLD' + (L.lead ? ' to ' + esc(L.lead) : ''), 'warn', () => { auctionSold(); renderPanel(); }, 'ausold'); b.disabled = !L.lead; }

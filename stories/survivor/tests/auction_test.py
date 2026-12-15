@@ -50,7 +50,13 @@ with sync_playwright() as p:
     A = ev("() => CREWVIEW.auction()")
     gift = ev("([w]) => (CREWVIEW.crew.gifts || []).some(g => g.to === w && g.item === 'machete')", [a])
     ok("the winner walks up and takes it; the rest stay in their seats; the table is clear", A["lot"] is None and gift and others, [A["lot"], gift, others])
-    pg.click("#tools [data-tool=run]") if False else None
+    # Snap (2026-12-15, 12:11): nobody walks; into the pack; the next lot at once
+    ev("() => [...document.querySelectorAll('#ausnap button')].find(b => /Snap/.test(b.textContent)).click()"); pg.wait_for_timeout(200)
+    ev("() => { const s = document.querySelector('#aulot'); s.value = 'pot'; s.dispatchEvent(new Event('change')); }"); pg.click("#auput"); pg.wait_for_timeout(200); pg.click("#auopen"); pg.wait_for_timeout(200)
+    ev("([w]) => CREWVIEW.auctionBid(w, false)", [c]); pg.click("#ausold"); pg.wait_for_timeout(300)
+    sn = ev("([w]) => [CREWVIEW.auction().lot, (CREWVIEW.crew.ground || []).some(q => q.lot), (CREWVIEW.crew.gifts || []).some(g => g.to === w && g.item === 'pot'), !!document.querySelector('#auput')]", [c])
+    ok("Snap: SOLD goes straight into their pack, the table clear, the next lot ready (%s)" % sn, sn[0] is None and not sn[1] and sn[2] and sn[3], sn)
+    pg.screenshot(path="/home/claude/shots/auction_snap.png")
     ev("() => { const S = CREWVIEW.G().AUCTION_SET; CREWVIEW.showSpot && CREWVIEW.showSpot('world', S.c.x, S.c.y); }"); pg.wait_for_timeout(800); pg.screenshot(path="/home/claude/shots/auction_host.png")
     ok("no page errors (host)", not errs, errs); b.close()
 # a player's game: the lot shows, A bids
