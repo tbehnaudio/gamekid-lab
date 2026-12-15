@@ -2432,7 +2432,7 @@
     const stop = vis(pan) && pan.getBoundingClientRect().top > top + 60 ? pan.getBoundingClientRect().top : vis(tl) ? tl.getBoundingClientRect().top : innerHeight;
     callEl.style.top = top + 'px'; callEl.style.maxHeight = Math.max(80, Math.round(stop - top - 8)) + 'px';
     { const btn = $('#callbtn'); let pill = $('#callpill');   // a wide screen has no bottom bar: the same button floats at the upper right
-      if (!pill) { pill = document.createElement('button'); pill.type = 'button'; pill.id = 'callpill'; pill.style.cssText = 'position:fixed;right:8px;top:8px;z-index:59;border:0;border-radius:14px;height:28px;padding:0 10px;background:rgba(28,28,30,.86);color:#fff;font:13px -apple-system,system-ui,sans-serif';
+      if (!pill) { pill = document.createElement('button'); pill.type = 'button'; pill.id = 'callpill'; pill.style.cssText = 'position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top) * 1.25);z-index:59;border:0;border-radius:14px;height:28px;padding:0 10px;background:rgba(28,28,30,.86);color:#fff;font:13px -apple-system,system-ui,sans-serif';
         pill.addEventListener('click', ev => { ev.stopPropagation(); callOpen = !callOpen; drawCallBox(); }); document.body.appendChild(pill); }
       pill.innerHTML = '🎙️ <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + (callLive() ? '#ff3b30' : '#8e8e93') + '"></span>';
       pill.style.display = hostSide && !(btn && btn.offsetParent) && !callOpen ? '' : 'none'; }
@@ -2442,7 +2442,7 @@
     if (btn && !btn._wired) { btn._wired = true; btn.addEventListener('click', ev => { ev.stopPropagation(); callOpen = !callOpen; drawCallBox(); }); }
     if (btn) { btn.classList.toggle('live', callLive()); btn.title = callLive() ? 'Mic live' : 'Muted'; }
     if (!callEl) { callEl = document.createElement('div'); callEl.id = 'callbox';
-      callEl.style.cssText = 'position:fixed;right:8px;top:56px;width:54px;z-index:60;font:10px -apple-system,system-ui,sans-serif;background:#fff;color:#111;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.35);padding:3px;overflow:auto;transition:transform .22s ease,visibility .22s;visibility:hidden;transform:translateX(calc(100% + 16px))';
+      callEl.style.cssText = 'position:fixed;right:8px;top:calc(56px + env(safe-area-inset-top) * 1.25);width:54px;z-index:60;font:10px -apple-system,system-ui,sans-serif;background:#fff;color:#111;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.35);padding:3px;overflow:auto;transition:transform .22s ease,visibility .22s;visibility:hidden;transform:translateX(calc(100% + 16px))';
       document.body.appendChild(callEl); window.addEventListener('resize', () => setTimeout(callPlace, 50)); setInterval(() => { if (callOpen) callPlace(); }, 300); }
     /* A THIN RAIL (Tom, 14:00: "By half even more. like the sidebar tool tab on Adobe"): one square button each, an icon over a short word */
     const C = callState(), b = (icon, word, title, id, on, fn) => { const e = document.createElement('button'); e.type = 'button'; if (id) e.id = id; e.title = title; e.setAttribute('aria-label', title);
