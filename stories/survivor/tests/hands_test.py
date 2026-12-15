@@ -86,16 +86,20 @@ with sync_playwright() as p:
     press("b2"); pg.wait_for_timeout(200); c1 = ev("() => G.survivorMoves.crouching()"); pg.wait_for_timeout(600); c2 = ev("() => G.survivorMoves.crouching()")
     press("b2"); pg.wait_for_timeout(200); c3 = ev("() => G.survivorMoves.crouching()")
     ok("a B2 tap crouches him and he stays down; the next tap stands him up", c1 and c2 and not c3, [c1, c2, c3])
+    for i in range(6):
+        if not ev("() => !!G.dlg || !!G.survivorPackAt()"): break
+        press("b"); pg.wait_for_timeout(300)
+    import mk; mk.spot(pg, ev); ev("() => { G.player.dir = 'up'; }")   # open sand: a kick at the thicket by the start says what it is (a scene), which is not the test
     # crouched, B kicks every time
     kicks = 0
     pg.keyboard.down("e"); pg.wait_for_timeout(400)
     for i in range(5):
-        pg.keyboard.down("x"); pg.wait_for_timeout(30); k = ev("() => G.survivorMoves.state().kick"); pg.keyboard.up("x"); pg.wait_for_timeout(250); kicks += 1 if k else 0
+        n0 = ev("() => G.survivorMoves.state().kicks"); pg.keyboard.down("x"); pg.wait_for_timeout(30); pg.keyboard.up("x"); pg.wait_for_timeout(250); kicks += 1 if ev("() => G.survivorMoves.state().kicks") > n0 else 0   # (counted, not looked at: a quick kick is over before a look, Tom 2026-12-14)
     pg.keyboard.up("e"); pg.wait_for_timeout(300)
     ok("crouched, every B press kicks at once (%d of 5)" % kicks, kicks == 5)
     kicks = 0
     for i in range(5):
-        pg.keyboard.down("x"); pg.wait_for_timeout(30); k = ev("() => G.survivorMoves.state().kick"); pg.keyboard.up("x"); pg.wait_for_timeout(250); kicks += 1 if k else 0
+        n0 = ev("() => G.survivorMoves.state().kicks"); pg.keyboard.down("x"); pg.wait_for_timeout(30); pg.keyboard.up("x"); pg.wait_for_timeout(250); kicks += 1 if ev("() => G.survivorMoves.state().kicks") > n0 else 0   # (counted, not looked at: a quick kick is over before a look, Tom 2026-12-14)
     ok("standing, every B press kicks at once (%d of 5)" % kicks, kicks == 5)
     # a B that closes a box is not a kick
     ev("() => G.runScript(() => G.say('Test.'))"); pg.wait_for_timeout(300); pg.keyboard.press("x"); pg.wait_for_timeout(60)
@@ -107,6 +111,9 @@ with sync_playwright() as p:
     ev("() => { G.S.flags.hand = 'coconut'; window.OFF = []; G.overlays.push(() => { const P = G.player, a = G.at(P.tx, P.ty); window.OFF.push(P.dir); }); }"); pg.wait_for_timeout(300)
     # the backpack: what is in the hands is the first square, and A on it puts it away (Tom, 2026-12-05, replacing 4 December's rule)
     ev("() => { const f = G.S.flags; f.hand = 'machete'; f.machete = 0; f.packAt = null; }"); pg.wait_for_timeout(300)
+    for i in range(6):   # (a thicket by the start now answers a press: shut what it says first)
+        if not ev("() => !!G.dlg"): break
+        press("b"); pg.wait_for_timeout(300)
     press("start"); pg.wait_for_timeout(600)
     ok("opening the backpack no longer puts it away by itself", ev("() => G.S.flags.hand === 'machete'"), ev("() => G.S.flags.hand"))
     shot("9_hand_square")

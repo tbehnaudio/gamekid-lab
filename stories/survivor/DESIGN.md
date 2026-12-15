@@ -6636,6 +6636,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   mic rail. Still failing, nothing built today in them: fish_test (a shorter wait, a shoal near the spot?), hands_test (B kicks), trap_test
   (a part of a day), night_test (faint shapes), scoreboard_test (split numbers), snail_night_test, bot_flint_test (time out); and the four
   known from before: swim, novote_play, tribal_dusk, tribal_east.
+- 18:46 to 19:03 (call): **The kick and the hands square: the game is fine; the tests stood by a thicket.** Tom tried fast B taps on his
+  phone: "It seems like it's fairly responsive ... if you were to hit it so fast ... it would maybe would look like it's holding still."
+  Found: the test's spot is beside a leucaena thicket; a kick or an A at it says what it is (a scene) and the next presses went to that.
+  hands_test now stands on open sand and counts kicks (moves.js state().kicks); fish_test and trap_test allow for the shoal by their
+  beach. Also noted (19:02), NOT BUILT: "when he's walking, his foot is like maybe one pixel too long ... His front foot".
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter

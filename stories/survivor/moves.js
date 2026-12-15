@@ -66,7 +66,7 @@
   const use = q => { const o = G.OBJECTS[G.mapId + ':' + q.x + ',' + q.y]; return o ? o() : null; };              // what pressing A there does, in the story's own words
 
   let strikeUntil = 0, kickUntil = 0;                    // a swing shows until this tick (the clock runs even while a scene plays)
-  let strikeWall = 0, kickWall = 0;                      // and when each began, by the clock: told to the other screens so they show it too (G.survivorPosed, below)
+  let strikeWall = 0, kickWall = 0, kickN = 0;   // kickN: kicks thrown (tests)                      // and when each began, by the clock: told to the other screens so they show it too (G.survivorPosed, below)
   let crouchOn = false;                                  // a tap of B2 crouches him and he stays down till the next tap (Tom, 2026-12-03); held, he crouches while it is down
   const crouching = () => crouchOn || G.controls.state('b2').long;
   G.survivorCrouching = () => !!(G.controls && crouching());   // told to the host's page with where he stands (data.js, tellCrew), so his map shows him down too
@@ -166,7 +166,7 @@
     /* B KICKS THE MOMENT IT GOES DOWN (Tom, 2026-12-02: "crouch plus kick sometimes works sometimes leg won't come out"). A tap
        that waited for the let-go missed whenever he had moved, or held it a moment too long. Now: standing, or crouched, B
        kicks at once; walking or running, B is the run. */
-    if (n !== bSeen) { bSeen = n; if (!P.moving || crouching()) { kickUntil = G.tick + SWING; kickWall = Date.now(); act('kick'); } }
+    if (n !== bSeen) { bSeen = n; if (!P.moving || crouching()) { kickUntil = G.tick + SWING; kickWall = Date.now(); kickN++; act('kick'); } }
     world();                                             // the feet and the buttons are the engine's own (CONTROLS)
     if (crouching() && P.moving && P.speed > 1) P.speed = 1;   // crouched: a stroll, even with B held
   };
@@ -205,5 +205,5 @@
   const KEYS = { q: 'a2', e: 'b2' };
   addEventListener('keydown', ev => { const b = KEYS[(ev.key || '').toLowerCase()]; if (b && !ev.repeat && !ev.metaKey && !ev.ctrlKey && !ev.altKey) { ev.preventDefault(); G.input.press('k:moves-' + b, b); } });
   addEventListener('keyup', ev => { const b = KEYS[(ev.key || '').toLowerCase()]; if (b) G.input.release('k:moves-' + b); });
-  G.survivorMoves = { crouching, facing, kindAt, shaking: () => shake && (shake.x + ',' + shake.y), state: () => { const a2 = G.controls.state('a2'); return { reach: a2.down && a2.long, wind: a2.down && !a2.long, strike: G.tick < strikeUntil, kick: G.tick < kickUntil, crouch: crouching() }; } };
+  G.survivorMoves = { crouching, facing, kindAt, shaking: () => shake && (shake.x + ',' + shake.y), state: () => { const a2 = G.controls.state('a2'); return { kicks: kickN, reach: a2.down && a2.long, wind: a2.down && !a2.long, strike: G.tick < strikeUntil, kick: G.tick < kickUntil, crouch: crouching() }; } };
 })();
