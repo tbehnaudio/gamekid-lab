@@ -6641,6 +6641,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   Found: the test's spot is beside a leucaena thicket; a kick or an A at it says what it is (a scene) and the next presses went to that.
   hands_test now stands on open sand and counts kicks (moves.js state().kicks); fish_test and trap_test allow for the shoal by their
   beach. Also noted (19:02), NOT BUILT: "when he's walking, his foot is like maybe one pixel too long ... His front foot".
+  Then (19:03 on): the side kick "looks more like his legs just kind of spreading"; Tom: "The feet look a little wrong in my new Zorro
+  design. I'll probably have to work on that." (His own drawing: left to him.)
+- 19:19 (call): **The four older failures. FIXED.** Tom: "Yeah, look into fixing those." (1) The east Tribal set: a Move there never
+  started a Tribal (the area's middle sat too far from the set once its outline grew, and the area found at the gate was not the Tribal
+  one): a set inside the picked area now counts, and any trip to a set is a Tribal (crew.js atSet, toSet). (2) Swimming: floating still,
+  the current took you in sideways where the shore was nearer that way; now the way you came wins whenever it does not take you further
+  out: straight in, as decided (game_swim.js). (3) No-vote play: its test filed a LOST VOTE as a note, which the journal now takes; it is
+  its own kind (as the dig's). (4) Tribal at dusk: its test read the code for the old words; the code covers the Final Tribal too.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter

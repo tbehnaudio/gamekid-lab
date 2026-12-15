@@ -25,6 +25,6 @@ ok("the host's Night button also ends the hold", r["turn"] == [True, True], r["t
 ok("then a new day begins: the rhythm carries on from there", r["dawn"])
 ok("set in the middle of the night: it fades from dark to dusk over a minute, not a snap", r["wasNight"] and r["fade"][0] == 1 and 0.3 < r["fade"][1] < 0.7 and r["fade"][2] < 0.1, r["fade"])
 src = open("/home/claude/gamekid-lab/stories/survivor/crew.js").read()
-ok("the trip to Tribal (and no other) sets it, for the whole island", "opt && opt.event === 'tribal' && crew.season && crew.season.begun && SCH && SCH.islandDusk" in src)
-ok("sending them home from Tribal brings the night", "g && g.event === 'tribal' && crew.season && SCH.islandNightfall" in src)
+ok("the trip to Tribal (and no other) sets it, for the whole island", "opt && TCEV.has(opt.event) && crew.season && crew.season.begun && SCH && SCH.islandDusk" in src)   # (TCEV: Tribal and the Final Tribal, 2026-12-13)
+ok("sending them home from Tribal brings the night", "g && TCEV.has(g.event) && crew.season && SCH.islandNightfall" in src)
 print("\nALL PASS" if not fails else "\nFAILED: %d" % len(fails))

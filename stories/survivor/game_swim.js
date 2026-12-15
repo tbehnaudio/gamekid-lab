@@ -114,6 +114,7 @@
   const held = () => G.input && G.input.held && ['up', 'down', 'left', 'right'].some(d => G.input.held(d));
   const stepOpen = (dx, dy) => { const P = G.player, x = P.tx + dx, y = P.ty + dy, t = G.map.t[y] && G.map.t[y][x]; return typeof t === 'string' && !G.SOLID.has(t) && !G.things.blocked(G.mapId, x, y) && !G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === x && n.ty === y); };
   const step = (dx, dy, dir) => { const P = G.player; P.dir = dir || P.dir; P.mx = dx; P.my = dy; P.prog = 0; P.moving = true; P.speed = 1; };
+  const BACK = { up: 'down', down: 'up', left: 'right', right: 'left' };
   let shakeSeen = 0, wasMoving = false, lastDir = null, glideLeft = 0, still = 0, driftAt = 0, drifting = false, gliding = false;
   function swimFrame() {
     if (G.state.scene !== 'world' || !G.map || !G.map.world || !G.S) return;
@@ -140,7 +141,7 @@
     /* the current: still on the surface, it takes you straight in, a tile at a time */
     if (sw && !P.moving && !held()) { still += 1 / 60;
       if (still >= SW.idle && Date.now() >= driftAt) { const h = here(), R = areaFor(h[0], h[1]); driftAt = Date.now() + SW.drift * 1000;
-        if (R) { const d0 = R.area.get(K(h[0], h[1])); let best = null; for (const [dir, [dx, dy]] of Object.entries(DIRS)) { const d1 = R.area.get(K(h[0] + dx, h[1] + dy)); if ((d1 != null && d1 < d0) || (d1 == null && LAND(ground(h[0] + dx, h[1] + dy)))) { if (!best || (d1 == null ? -1 : d1) < best[3]) best = [dx, dy, dir, d1 == null ? -1 : d1]; } }
+        if (R) { const d0 = R.area.get(K(h[0], h[1])); let best = null; for (const [dir, [dx, dy]] of Object.entries(DIRS)) { const d1 = R.area.get(K(h[0] + dx, h[1] + dy)); if ((d1 != null && (d1 < d0 || (BACK[lastDir] === dir && d1 <= d0))) || (d1 == null && LAND(ground(h[0] + dx, h[1] + dy)))) { const v = d1 == null ? -1 : d1, back = BACK[lastDir] === dir; if (!best || (back && !best[4]) || (!best[4] && v < best[3])) best = [dx, dy, dir, v, back]; } }   /* any way in that is the way you came wins: straight in, as Tom asked (2026-12-14) */
           if (best && stepOpen(best[0], best[1])) { const keep = P.dir; step(best[0], best[1], best[2]); P.dir = keep; drifting = true; } } } }
     else if (!sw) still = 0;
     wasMoving = P.moving;
