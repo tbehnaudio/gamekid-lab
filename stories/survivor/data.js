@@ -834,7 +834,7 @@
       if (d.crew && Array.isArray(d.crew.things)) crew = d.crew; else crewLoad();
       { const st = (crew.weather && crew.weather.breaks) || [], last = st[st.length - 1] || 0; if (G.S && last > (F().breakSeen || 0)) { const first = F().breakSeen == null; F().breakSeen = last; if (!first || Date.now() - last < 60000) { G.audio.sfx('bump'); G.toast('THE CAMP IS WRECKED'); } } }   // the host's Break: said once
       if (G.survivorNoRacks(crew)) crewSave();
-      homedCheck(); matGone(); giftsIn();
+      homedCheck(); matGone(); giftsIn(); outCheck();
       if (G.maps && G.S) G.syncIsland();
     }
     else if (d.t === 'give' && G.S) receive(d);                  // the host put something in this player's backpack (Tom, 2026-12-02: items reach a player "via their pack")
@@ -877,13 +877,7 @@
       else if (d.x != null) { const here = { map: 'world', x: d.x, y: d.y }; liftAt(here); if (ground().some(o => same(o, here))) groundTake(here); }
       wire.lastSent = ''; if (G.autosave) G.autosave();
     }
-    else if (d.t === 'strip' && G.S && (!d.me || d.me === meName())) {   // OUT OF THE GAME (Tom, 2026-12-07: "one rule for eliminating a player. regardless of the situation": everything they hold leaves with them)
-      const f = F(), me = meName();
-      PILE.forEach(q => { f[q[0]] = 0; });
-      Object.assign(f, { idol: 0, idolAt: null, packAt: null, matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, boxId: null, map: 0, torch: 0, torchSet: null });
-      crew.ground = ground().filter(g => !(g.by === me && (OWNED[g.item] || /^torch/.test(g.item)))); if (crew.mats) delete crew.mats[me]; if (crew.packs) delete crew.packs[me];   // and what was theirs alone, wherever they left it
-      crewSave(); wire.lastSent = ''; if (G.maps) G.syncIsland(); if (G.autosave) G.autosave();
-    }
+    else if (d.t === 'strip' && G.S && (!d.me || d.me === meName())) outCheck();   // OUT OF THE GAME: looked up, not only told (outCheck, 2026-12-15)
     else if (d.t === 'reset' && G.S) {
       const f = F();
       PILE.forEach(q => { f[q[0]] = 0; });
@@ -911,7 +905,7 @@
     }
     if (G.inQueue()) { if (!G.busy) G.runScript(holdQueue); return; }   // waiting: held still, and nothing to tell the host
     if (!chan) return;
-    if (!(G.tick % 300)) chan.postMessage({ t: 'alive', who: meName(), act: lastAct });   // still here: the host's page lets a smart item go home when its holder stops saying so
+    if (!(G.tick % 300)) { outCheck(); chan.postMessage({ t: 'alive', who: meName(), act: lastAct }); }   // still here: the host's page lets a smart item go home when its holder stops saying so
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
@@ -1167,6 +1161,7 @@
     if (sl.give === 'find') return { item: sl.find.item || 'note', find: sl.find }; if (sl.give === 'note') return { item: 'note', note: sl.note }; if (sl.give) return { item: sl.give };
     if (sl.take && !GIFT_NO(sl.take)) return { item: sl.take }; return null; }
   async function giveFlow(g, fromHand) {
+    if (juror()) { G.audio.sfx('bump'); G.toast('ON THE JURY: NOTHING GOES BACK IN'); return false; }   // (2026-12-15, 16:42)
     const who = besideMe(); if (!who.length) return false;
     if (SECRET_GIFT[g.find ? g.find.item : g.item] && G.survivorVotesRead) { G.audio.sfx('bump'); G.toast('NOT ONCE THE VOTES ARE READ'); return false; }
     let to = who[0]; if (who.length > 1) { const i = await G.ask(who.map(w => String(w).toUpperCase()).concat(['BACK'])); if (i < 0 || i >= who.length) return false; to = who[i]; }
@@ -1177,6 +1172,24 @@
     else if (g.item === 'idol') { if ((f.moreIdols || 0) > 0) f.moreIdols--; else if (f.idol === 2) f.idol = 0; else return false; }
     else { if (!((f[g.item] || 0) > 0)) return false; f[g.item]--; }
     (crew.gifts = crew.gifts || []).push(rec); crewSave(); wire.lastSent = ''; G.audio.sfx('select'); G.toast('GIVEN TO ' + String(to).toUpperCase()); G.autosave(); return true; }
+  /* OUT OF THE GAME (Tom, 2026-12-07: "one rule for eliminating a player"; 2026-12-15, 16:34 to 16:52). Looked up from the season, not
+     only sent once, so a player who was offline then is cleared when the game next opens. The host page has already cleared their
+     things at camp (crew.js, outClean). Here, their own pack:
+     - OFF THE ISLAND (out before the merge, Gone, or removed): everything goes. "we burn their backpack, and all its contents".
+     - TO THE JURY: only the tribe's shared tools go (home, by the host page); they keep the rest, and every idol and advantage is
+       EXPIRED ("to taunt them"); nothing they keep can be given to anyone still playing (giveFlow, the hand offer).
+     Voted out after the merge and not yet sent to the jury or home: wait for the host's choice. */
+  function outMode() { const S = crew.season; if (!S || !S.begun || G.HOSTMODE) return null; const me = meName();
+    if ((S.removed || []).some(r => r.name === me)) return 'home'; const c = (S.cast || []).find(q => q.name === me); if (!c) return null;
+    if (c.jury) return 'jury'; if (c.gone || (c.out && !S.merged)) return 'home'; return null; }
+  function outCheck() { if (!G.S) return; const f = F(), mode = outMode(); if (!mode || f.outDone === mode) return;
+    const me = meName();
+    if (mode === 'home') { PILE.forEach(q => { f[q[0]] = 0; }); Object.assign(f, { idol: 0, idolAt: null, packAt: null, matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, boxId: null, map: 0, torch: 0, torchSet: null, carry: {} }); }
+    else { SHARED.concat(['snorkel']).forEach(t => { f[t] = 0; }); if (f.hand && (SHARED.includes(f.hand) || f.hand === 'snorkel' || /^torch/.test(f.hand))) f.hand = null; Object.assign(f, { packAt: null, matAt: null, torch: 0, torchSet: null }); }
+    crew.ground = ground().filter(g => !(g.by === me && (OWNED[g.item] || /^torch/.test(g.item) || SECRET_GIFT[g.item] || (g.find && SECRET_GIFT[g.find.item])))); if (crew.mats) delete crew.mats[me]; if (crew.packs) delete crew.packs[me];
+    f.outDone = mode; crewSave(); wire.lastSent = ''; if (G.maps) G.syncIsland(); if (G.autosave) G.autosave(); }
+  const juror = () => F().outDone === 'jury';
+  G.survivorOut = { outMode, outCheck };   // (tests)
   function giftsIn() { if (!G.S || G.HOSTMODE || !crew.gifts || !crew.gifts.length) return; const me = meName(), mine = crew.gifts.filter(q => q.to === me); if (!mine.length) return;
     crew.gifts = crew.gifts.filter(q => q.to !== me); mine.forEach(q => receive({ item: q.find ? (q.find.item || 'note') : q.item, name: q.find ? q.find.name : null, find: q.find || null })); crewSave(); }
   G.survivorGive = { besideMe, giftOf, giveFlow, giftsIn };          // (tests)
@@ -1196,7 +1209,7 @@
     if (o) {                                                     // taking what they hold out
       if (f.hand) { if (!stow(true)) { const at = besideFree(); if (!at || lugged(f.hand) || NEEDS_BOX[f.hand]) { G.audio.sfx('bump'); return true; } const rec = Object.assign(ISLAND.where(G.mapId, at.x, at.y), { item: f.hand }); f.hand = null; groundAdd(rec); layAt(rec, rec.item); } }
       o.taken = Date.now(); f.hand = o.item; if (o.item === 'note') f.handNote = o.page || { by: o.from, text: '' }; lifting = { t0: G.tick }; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return true; }
-    const id = f.hand; if (!id || GIFT_NO(id)) return false;
+    const id = f.hand; if (!id || GIFT_NO(id) || juror()) return false;
     if (SECRET_GIFT[id] && G.survivorVotesRead) { G.audio.sfx('bump'); return true; }
     if (n.cpu) { (crew.gifts = crew.gifts || []).push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), to: n.who, from: me, item: id, t: Date.now() }); f.hand = null; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return true; }   // a computer player takes it at once
     crew.offers = offers().filter(r => r.from !== me);
@@ -1249,10 +1262,10 @@
     PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0]) && q[0].indexOf('canteen') !== 0) each(f[q[0]], Object.assign({ icon: q[0], n: 1, name: WORD[q[0]] || q[1].toUpperCase(), says: 'Use it out on the set.', take: q[0] }, sp(q[0]) ? { spec: true, free: true } : {})); });
     JOURNAL.written();                                             // (brings notes and pages from before into the book, once)
     /* (the journal is the side's top button now, not in the squares: 2026-12-14, 14:51) */
-    each(idols, { icon: 'idol', n: 1, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.', give: 'idol', spec: sp('idol'), free: sp('idol') });
-    each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: 'Keep it secret.', give: 'advantage', spec: sp('advantage'), free: sp('advantage') });
+    each(idols, { icon: 'idol', n: 1, name: 'HIDDEN IDOL', says: juror() ? 'EXPIRED.' : 'Play it at Tribal Council.', give: 'idol', spec: sp('idol'), free: sp('idol') });
+    each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: juror() ? 'EXPIRED.' : 'Keep it secret.', give: 'advantage', spec: sp('advantage'), free: sp('advantage') });
     (f.finds || []).forEach((n, i) => { const k = n.item === 'wbuff' ? 'wbuff' : n.item === 'idol' || n.item === 'advantage' || n.item === 'note' || n.item === 'key' ? n.item : 'note', s = k === 'wbuff' || sp(k);
-      out.push(Object.assign(n.item === 'wbuff' ? { icon: 'wbuff', n: 1, name: 'WRAPPED BUFF', wbuff: true, says: 'Open it.' } : { icon: k, n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, (n.text || '') + pwLine(n.pw)], give: 'find', find: n }, s ? { spec: true, free: true } : {})); });
+      out.push(Object.assign(n.item === 'wbuff' ? { icon: 'wbuff', n: 1, name: 'WRAPPED BUFF', wbuff: true, says: 'Open it.' } : { icon: k, n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, (n.text || '') + (juror() && SECRET_GIFT[n.item] ? '\n\nEXPIRED' : pwLine(n.pw))], give: 'find', find: n }, s ? { spec: true, free: true } : {})); });
     /* (a note is a page in the journal now, never a thing in the backpack: 2026-12-13) */
     return out;
   }
