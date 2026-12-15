@@ -8801,3 +8801,6 @@ all the work in a batch.")
 ### 2026-12-15, 10:26: no dots beside tags or over heads. BUILT
 - Tom: "Something tells me the dots are redundant." Up close the buff and the shirt show the tribe; the tag's colour shows a real player. Tom: "Ya do that." The dot beside a name tag and over a head (10:09) are gone; a hidden tag shows nothing extra. The far-out dots, standing in for players too small to see, stay.
 
+### 2026-12-15, 10:32: a power handed over keeps its settings. BUILT
+- Gap (checked in the code): an idol or advantage given (by the host from Items, or player to player) arrived without the builder's settings (effect, timing, good until), so a given Nullifier or Block fell back to a default, a given Beware idol came without its LOST VOTE, a given half never joined. Bridge: fixing each by hand. Tom: "Fill now." Built: receiving keeps the settings and does what a pickup does. Tested on a player's screen: two given halves join into an idol (batch17_play_test.py; this also covers batch 18's untested half-join).
+
