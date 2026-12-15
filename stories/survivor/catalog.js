@@ -101,7 +101,9 @@
        Block a vote is played BEFORE TRIBAL by default: told to production, the host sets it (the modern show; 05:02); "before" is the old,
        announced way. */
     effects: { idol: { name: 'Idol', when: 'after', target: true }, extra: { name: 'Extra vote', when: 'booth', revote: false }, steal: { name: 'Steal a vote', when: 'before', target: true, revote: false },
-      block: { name: 'Block a vote', when: 'pretc', target: true, revote: true }, swp: { name: 'Safety without power', when: 'before' }, other: { name: 'Other (by hand)', when: 'after' } },
+      block: { name: 'Block a vote', when: 'pretc', target: true, revote: true }, swp: { name: 'Safety without power', when: 'before' },
+      nullify: { name: 'Idol nullifier', when: 'booth', target: true }, beware: { name: 'Beware idol', when: 'after', target: true }, half: { name: 'Half an idol', when: 'after' },   // (2026-12-15: 06:40, 06:51, 06:58)
+      other: { name: 'Other (by hand)', when: 'after' } },
     when: [['pretc', 'Before Tribal'], ['before', 'Before the vote'], ['booth', 'At the booth'], ['after', 'After the votes']],
     clipSecs: 5,                                                         // the booth confessional: one take, this long at most (C) (2026-12-15, 05:13)
     until: [['f5', 'The final five'], ['merge', 'The merge'], ['season', 'The end']],
@@ -111,9 +113,9 @@
   const PRESETS = {
     idol: [
       ['Hidden immunity idol', 'Play it at tribal council after the vote, before the votes are read. Votes against you do not count.', 'idol'],
-      ['Idol nullifier', 'Play it in secret when you vote. Name a player. If an idol is played for them, it does nothing.'],
-      ['Beware idol', 'It is yours now, and you have no vote until its condition is met.'],
-      ['Half an idol', 'It has no power alone. Join it with the other half.']
+      ['Idol nullifier', 'Play it in secret when you vote. Name a player. If an idol is played for them, it does nothing.', 'nullify'],
+      ['Beware idol', 'It is yours now, and you have no vote until its condition is met.', 'beware'],
+      ['Half an idol', 'It has no power alone. Join it with the other half.', 'half']
     ],
     advantage: [
       ['Extra vote', 'Cast a second vote at one tribal council.', 'extra'],

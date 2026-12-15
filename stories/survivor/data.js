@@ -1008,8 +1008,20 @@
   /* collecting: face a thing and reach for it or press the button (or, for a kind in WALK_OVER, walk over it). It goes into the backpack, if the backpack is
      with you. Returns a little scene to play, or nothing. */
   /* an idol or an advantage the crew gave a name and words to: what the finder reads, and what the backpack remembers */
-  const keep = (f, g, item) => { f.finds = (f.finds || []).concat([Object.assign({ item, name: g.name, text: g.text || '' }, g.pw ? { pw: g.pw } : {})]); };   // (pw: what it does at Tribal, 2026-12-14)
+  const keep = (f, g, item) => { f.finds = (f.finds || []).concat([Object.assign({ item, name: g.name, text: g.text || '' }, g.pw ? { pw: g.pw } : {})]); kept(f, g); };   // (pw: what it does at Tribal, 2026-12-14)
+  /* WHAT SOME POWERS DO THE MOMENT THEY ARE TAKEN (Tom, 2026-12-15, 06:51 and 06:58). A BEWARE IDOL: a LOST VOTE comes with it, until the host
+     taps Condition met (the show, 41 to 43). HALF AN IDOL: any two in one backpack join into a whole idol, and the host's log says so. */
+  function kept(f, g) { const pw = g && g.pw; if (!pw) return;
+    if (pw.eff === 'beware') f.finds.push({ item: 'lost', name: 'LOST VOTE', text: 'You cannot vote until the Beware condition is met.' });
+    if (pw.eff === 'half') { const hs = f.finds.filter(n => n.pw && n.pw.eff === 'half'); if (hs.length < 2) return; const two = hs.slice(0, 2);
+      f.finds = f.finds.filter(n => !two.includes(n)); f.finds.push({ item: 'idol', name: 'HIDDEN IMMUNITY IDOL', text: 'Two halves, joined.', pw: { eff: 'idol', when: 'after', until: pw.until || 'f5' } });
+      G.toast('TWO HALVES JOIN: AN IDOL'); if (chan) chan.postMessage({ t: 'play', what: 'joined', who: meName() }); } }
   const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
+  /* AN IDOL SHOWS ITS OWN DATA (Tom, 2026-12-15, 07:00): read in the backpack, when it is played and how long it is good; EXPIRED once it has run out */
+  const PW_WHEN = { pretc: 'BEFORE TRIBAL', before: 'BEFORE THE VOTE', booth: 'AT THE BOOTH', after: 'AFTER THE VOTES' }, PW_TILL = { f5: 'TO FINAL 5', merge: 'TO THE MERGE', season: 'TO THE END' };
+  function pwLine(pw) { if (!pw || pw.eff === 'half') return ''; const S = crew.season, left = S && Array.isArray(S.cast) ? S.cast.filter(c => !c.out && !c.gone && !c.jury).length : 99;
+    const gone = pw.until === 'f5' ? left < 5 : pw.until === 'merge' ? !!(S && S.merged) : false;
+    return '\n\n' + (gone ? 'EXPIRED' : (pw.eff === 'beware' && !pw.met ? 'LOCKED - ' : '') + (PW_WHEN[pw.when] || '') + (PW_TILL[pw.until] ? ' - ' + PW_TILL[pw.until] : '')); }
   const GIVEN = id => (id === 'torch' || id === 'ttorch') ? 'FOR YOUR HANDS: ' : 'IN YOUR BACKPACK: ';   // what the host hands over: a torch is carried by hand, and comes to hand when they are free
   const WORD = CAT.VIEWS.WORD();                                 // the game's word for every thing (catalog.js, THINGS: word)
   G.SURVIVOR_TABLES = () => ({ WORD, PILE, SMART_WORD, BLADE, BOXES, NEEDS_BOX, FOUND, BUILDS, CRAFTS, FOOD, BELLY, THIRST, FIRE, PALM, BAMBOO, FROND, LEAF, GRUB, NOT_HELD, TRAIL, HANDS_ONLY, OWNED, PACK, SPAWN: G.SURVIVOR_SPAWN, NIGHT, FISH, REACH, MAGNET, FLINT: [FLINT_NEAR, FLINT_REACH], KIND, WORLD: G.SURVIVOR_WORLD_T, RIDE: G.SURVIVOR_RIDE });   // every table the catalogue holds, as the game uses it (the catalogue's check compares them)
@@ -1231,7 +1243,7 @@
     each(idols, { icon: 'idol', n: 1, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.', give: 'idol', spec: sp('idol'), free: sp('idol') });
     each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: 'Keep it secret.', give: 'advantage', spec: sp('advantage'), free: sp('advantage') });
     (f.finds || []).forEach((n, i) => { const k = n.item === 'wbuff' ? 'wbuff' : n.item === 'idol' || n.item === 'advantage' || n.item === 'note' || n.item === 'key' ? n.item : 'note', s = k === 'wbuff' || sp(k);
-      out.push(Object.assign(n.item === 'wbuff' ? { icon: 'wbuff', n: 1, name: 'WRAPPED BUFF', wbuff: true, says: 'Open it.' } : { icon: k, n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''], give: 'find', find: n }, s ? { spec: true, free: true } : {})); });
+      out.push(Object.assign(n.item === 'wbuff' ? { icon: 'wbuff', n: 1, name: 'WRAPPED BUFF', wbuff: true, says: 'Open it.' } : { icon: k, n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, (n.text || '') + pwLine(n.pw)], give: 'find', find: n }, s ? { spec: true, free: true } : {})); });
     /* (a note is a page in the journal now, never a thing in the backpack: 2026-12-13) */
     return out;
   }
