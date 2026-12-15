@@ -8656,3 +8656,6 @@ all the work in a batch.")
 ### 2026-12-15, 05:20 (call): who sees the booth clips. LOGGED
 - Tom: "That's a function of the host. That will be what he does. The host will have access ... to all of the confessionals sorted in the Discord." The game only posts each clip to the player's confessional channel; nothing more to build.
 - 05:21, Tom: hosts post the week's story to Facebook (players agree to it), sometimes titling the week with a player's line; confessionals are mostly for the host and crew to enjoy, then archived or deleted; players may get access after. "The host will decide that ... we just need to build it so that it has the flexibility that he wants." Kept in Discord, so the host shares, opens, archives or deletes with Discord's own tools.
+
+### 2026-12-15, 05:23 (call): dropped at the booth. LOGGED, NOT BUILT
+- Tom: "they weren't planning on disconnecting. So I think it should not penalize them, and it should wait ... the game would need to ... be able to hold, and then the host could either continue to let them vote if they get back in, or the host could just cast the vote for them if they can get a hold of them." The vote waits; no random vote for a drop.
