@@ -8791,3 +8791,7 @@ all the work in a batch.")
 ### 2026-12-15, 10:04 (call): a revote gives a second confessional. LOGGED
 - As built, each walk to the booth offers the one-take clip, so a revote offers another. Tom: "Yes, that's fine."
 
+### 2026-12-15, 10:05 to 10:20: batch 20. BUILT, but one
+- Tom: "Build with minim checks." BUILT: (1) no microphone: NO MICROPHONE, then back to CONFESSIONAL or DONE; the take counts once recorded. (3) the Exile clue waits in the crate (crate.note); the first to open it gets A NOTE WAS IN THE CRATE, into the journal. (4) a posted split: 📮✕, then OK? for 4 s, takes the page back out of every journal.
+- NOT BUILT: (2) Tribal saving as it goes. Checked while building: a reload of the host's page loses far more than the vote: the boats under way and the gathering at Tribal (who is there, their stumps) live only in the page too. Saving the vote alone would bring back a vote with nobody seated. It is the same question as players on their own phones (what is kept, and where), so it goes with that talk after Friday.
+

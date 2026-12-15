@@ -163,9 +163,10 @@
     return new Blob(parts, { type: r.mimeType || 'audio/webm' }); };
   async function clip(d) { if (!d.clip) return;
     if (d.last) await G.say('LAST WORDS');
-    if ((await G.ask(['CONFESSIONAL', 'DONE'], { ui: 'journal' })) !== 0) return;
-    cut = { title: 'ONE TAKE', sub: d.clip + ' SECONDS', t: 0 }; const b = await G.survivorRecord(d.clip); cut = null;
-    if (!b) { await G.say('NO MICROPHONE'); return; }
+    let b = null;                                                   // NO MICROPHONE (Tom, 2026-12-15, 09:56): OK, and back to the choice, to plug one in; the take counts only once recorded
+    for (;;) { if ((await G.ask(['CONFESSIONAL', 'DONE'], { ui: 'journal' })) !== 0) return;
+      cut = { title: 'ONE TAKE', sub: d.clip + ' SECONDS', t: 0 }; b = await G.survivorRecord(d.clip); cut = null;
+      if (b) break; await G.say('NO MICROPHONE'); }
     if (chan) chan.postMessage({ t: 'clip', by: d.by, clip: b, secs: d.clip, last: !!d.last }); }
   /* AN IDOL OR ADVANTAGE, ASKED (Tom, 2026-12-14, 16:00: "They would get a prompt on their screen if they have a qualifying advantage. or
      idol"). Each held one good now: play it or not; on whom, where it asks. The host hears each play; none played, a pass. */
