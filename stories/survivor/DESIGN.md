@@ -6694,6 +6694,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     should be logged and built and then the modern ... way will be the default". Decided: Block a vote has two timings in the builder:
     BEFORE TRIBAL (the default, the modern way: told to production, the blocked player finds out at the booth) and BEFORE THE VOTE at Tribal
     (the old way: played at the "Before the vote" button, everyone hears who is blocked, and that player's booth also says so).
+- 05:03 (call): **An Extra vote cancels a block (the show since Survivor 47).** Found in the research pass (also: Steal a vote must be played
+  before anyone writes a vote; an Extra vote counts like any other and an idol cancels it: both as built). Tom: "yes it should work the
+  show's way because they should be allowed to use their advantages with their advantage timing". Decided: a blocked player holding an
+  Extra vote reads YOUR VOTE HAS BEEN BLOCKED at the booth, then is asked PLAY EXTRA VOTE?; played, they cast one vote. NOT BUILT.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
