@@ -882,7 +882,7 @@
      to be found: they wait where they are, and look again every second, until the host puts one out. One they already carry
      (taken home from the last Tribal) is used again. p.torch: 'unlit', 'lit' or 'out' (snuffed). */
   const torchClaim = new WeakSet();
-  const torchNear = (S, p) => (crew.ground || []).filter(g => g.map === 'world' && (g.item === 'torch' || g.item === 'torch_l') && !torchClaim.has(g) && S.near(g.x, g.y, S.R + 36)).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] || null;
+  const torchNear = (S, p) => (crew.ground || []).filter(g => g.map === 'world' && (g.item === 'torch' || g.item === 'torch_l') && !torchClaim.has(g) && !(g.by && g.by !== 'HOST' && g.by !== p.who && (crew.season.cast || []).some(c => c.name === g.by)) && S.near(g.x, g.y, S.R + 36)).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] || null;
   function torchAndSit(e, S, snapNow) {
     const p = e.p, seat = e.mark, sit = () => { p.torch = 'lit'; sitDown(p, seat); };
     const dipThenSit = () => { const toSeat = () => { p.torch = 'lit'; if (!routeTo(p, seat)) sitDown(p, seat); else p.then = () => sitDown(p, seat); }; if (e.dip && routeTo(p, e.dip)) p.then = () => { p.dir = e.dip.face; p.torch = 'lit'; setTimeout(toSeat, 500); }; else toSeat(); };   // a moment at the fire: the dip
@@ -3937,7 +3937,7 @@
       if (!crew.schedule || (!S.begun && !crew.schedule.edited && (crew.schedule.set.players !== S.cast.length || crew.schedule.days.some(d => d.events.length)))) lay();   // none yet, the cast changed, or an old one with a timetable is still stored
       /* DAYS, AND NOTHING ELSE (Tom, 2026-12-05: "I don't need presets"; "why do you have hours? Hours for what?"; and of the
          line that summed the season up: "I literally said, stop putting so many stupid descriptions everywhere"). */
-      if (!S.begun) sc.appendChild(line('Days', stepper(() => setup.days, v => { setup.days = v; lay(); }, 1, 39)));
+      if (!S.begun) sc.appendChild(line('Days', stepper(() => setup.days, v => { setup.days = v; const old = crew.schedule; lay(); if (old && old.edited) { old.days.forEach(d => { const n = crew.schedule.days.find(q => q.n === d.n); if (n) n.events = d.events; }); crew.schedule.edited = true; save(); } }, 1, 39)));   // (2026-12-15 cross-check: what was put on the days by the builder stays when Days changes)
       else { const d = make('b', '', String(crew.schedule.days.length)); d.id = 'scheddays'; sc.appendChild(line('Days', d)); }
       /* THE ISLAND CLOCK (Tom, 2026-12-03: "let's go seven and five"; "we should be able to shorten the day and night cycle no matter
          what"; the host turning it by hand or the clock doing it, "The scoring should just adapt"). Hours of each, and which it is now:

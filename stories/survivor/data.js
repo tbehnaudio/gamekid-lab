@@ -1182,13 +1182,13 @@
   function outMode() { const S = crew.season; if (!S || !S.begun || G.HOSTMODE) return null; const me = meName();
     if ((S.removed || []).some(r => r.name === me)) return 'home'; const c = (S.cast || []).find(q => q.name === me); if (!c) return null;
     if (c.jury) return 'jury'; if (c.gone || (c.out && !S.merged)) return 'home'; return null; }
-  function outCheck() { if (!G.S) return; const f = F(), mode = outMode(); if (!mode || f.outDone === mode) return;
+  function outCheck() { if (!G.S) return; const f = F(), m0 = outMode(), mode = m0 && m0 + '|' + (crew.season.begunAt || 0); if (!mode || f.outDone === mode) return;   // (per season: a new season clears it again)
     const me = meName();
-    if (mode === 'home') { PILE.forEach(q => { f[q[0]] = 0; }); Object.assign(f, { idol: 0, idolAt: null, packAt: null, matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, boxId: null, map: 0, torch: 0, torchSet: null, carry: {} }); }
+    if (m0 === 'home') { PILE.forEach(q => { f[q[0]] = 0; }); Object.assign(f, { idol: 0, idolAt: null, packAt: null, matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, boxId: null, map: 0, torch: 0, torchSet: null, carry: {} }); }
     else { SHARED.concat(['snorkel']).forEach(t => { f[t] = 0; }); if (f.hand && (SHARED.includes(f.hand) || f.hand === 'snorkel' || /^torch/.test(f.hand))) f.hand = null; Object.assign(f, { packAt: null, matAt: null, torch: 0, torchSet: null }); }
     crew.ground = ground().filter(g => !(g.by === me && (OWNED[g.item] || /^torch/.test(g.item) || SECRET_GIFT[g.item] || (g.find && SECRET_GIFT[g.find.item])))); if (crew.mats) delete crew.mats[me]; if (crew.packs) delete crew.packs[me];
     f.outDone = mode; crewSave(); wire.lastSent = ''; if (G.maps) G.syncIsland(); if (G.autosave) G.autosave(); }
-  const juror = () => F().outDone === 'jury';
+  const juror = () => /^jury\|/.test(F().outDone || '') && F().outDone === 'jury|' + ((crew.season && crew.season.begunAt) || 0);
   G.survivorOut = { outMode, outCheck };   // (tests)
   function giftsIn() { if (!G.S || G.HOSTMODE || !crew.gifts || !crew.gifts.length) return; const me = meName(), mine = crew.gifts.filter(q => q.to === me); if (!mine.length) return;
     crew.gifts = crew.gifts.filter(q => q.to !== me); mine.forEach(q => receive({ item: q.find ? (q.find.item || 'note') : q.item, name: q.find ? q.find.name : null, find: q.find || null })); crewSave(); }

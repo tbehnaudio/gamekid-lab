@@ -8922,3 +8922,12 @@ all the work in a batch.")
 - data.js outCheck: being out is looked up from the season (not only the one-time message), on every crew update and on the game's still-here tick, so an offline player is cleared when the game next opens. Off the island (out before the merge, Gone, removed): the pack is burned. To the jury: the tribe's tools go, the rest stays, idols and advantages read EXPIRED, and no giving or offering anything (ON THE JURY: NOTHING GOES BACK IN). Voted out after the merge and not yet sent: it waits for the host's choice.
 - torchesCome: when a Tribal starts, the torches of everyone there come to the set by themselves, from a camp torch stand or off the ground.
 - Tests: batch23_test (new: host side, off the island, jury, no giving), tools_home_test (updated: the player is marked out first, as the read does), and the Tribal, snuff, boot, torch, give and powers tests: pass. Not clicked through in a test: torches coming from a stand at Tribal start (the Tribal tests run it and pass).
+
+### 2026-12-15, 17:55: cross-check of today's changes against each other (Tom: "Yeah, do it. Be thorough.")
+- Fixed (3):
+  1. A computer player at Tribal without a torch took the nearest one at the set, whoever's; with torches now coming to the set by themselves it could take a real player's. It now never takes another player's torch (torchNear).
+  2. Changing Days in Settings before Begin rebuilt the schedule and wiped what the builder had placed. Placed events now stay on their days (batch22_test checks it).
+  3. "Already cleared out" was remembered across seasons, so the same person out again in a new season would have skipped the clean-up. It is per season now (outDone carries the season's begunAt).
+- Checked, fine: a dropped (Away) player voted out ends with one snuffed torch at the set (their moved torch is cleared, the snuffed one laid); a player on leave dealt a buff and voted out before opening it: the buff burns with the pack; buffs opened after Next do nothing; Remove clears the player's pack on their game's next still-here tick (a few seconds); Shot in the Dark's Good until counts players still in (not the jury); Cast for the tie-breaker goes through the booth when they are in it.
+- Known, kept: a connected player standing in the Tribal area but not seated lets Tribal start (12:33), and Send to the booth then says they have not sat down: the host uses Cast for them.
+- Tests: batch22, batch23, tribal_play, snuff, torch_stand, torch_routine, bot_torch, give, tools_home, settings: pass.
