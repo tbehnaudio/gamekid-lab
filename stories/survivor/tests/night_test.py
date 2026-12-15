@@ -30,9 +30,12 @@ crew(9, fire=True); pg.wait_for_timeout(400)
 fx = ev("([x, y]) => { const w = G.map.world, a = G.at(x - w.x0, y - w.y0); return [a.x + 8, a.y + 8]; }", [at[0] + 3, at[1]])
 near = px(fx[0] + 10, fx[1] + 12); far = px(*SPOT)
 check("a burning fire glows: the ground beside it is lit (%s against %s)" % (near, far), lum(near) > lum(far) * 1.5, [near, far]); L.shot(o + "4_fire.png")
+at = ev("""() => { const r = G.map.world, P = G.player, ok = (x, y) => { const t = G.islandGround(x, y); return t === 's' || t === 'g'; }, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty;   // (open ground six to the left: the start's palms moved, 2026-12-14)
+  for (let d = 0; d < 40; d++) for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const x = x0 + dx, y = y0 + dy; let good = true; for (let i = -6; i <= 1 && good; i++) for (let j = -1; j <= 1 && good; j++) if (!ok(x + i, y + j) || G.islandGround(x + i, y + j) !== G.islandGround(x, y)) good = false;
+    if (good) { G.ISLAND.go({ x, y }, false); return [x, y]; } } return [x0, y0]; }"""); pg.wait_for_timeout(900)
 # SMALL THINGS IN THE DARK (2026-12-11): outside the light, a faint dark shape within 4 tiles of you; further off, nothing; in light, as they are
 ev("([x, y]) => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.ground = (c.ground || []).concat([{ map: 'world', x: x - 2, y: y, item: 'stone', by: 'T' }, { map: 'world', x: x - 5, y: y, item: 'stone', by: 'T' }]); localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }", at)
-crew(9); pg.wait_for_timeout(600)
+crew(9); ev("() => { G.S.flags.hand = null; }"); pg.wait_for_timeout(600)   # (a torch stays lit until snuffed now, 2026-12-14: put it down to see the dark)
 cv = ev("() => (G.survivorCovers || []).map(q => [q[0] + G.map.world.x0 - G.survivorMap.at()[0], q[3]])")
 check("in the dark a stone 2 tiles off shows as a faint shape, one 5 off not at all (%s)" % cv, [-2, "stone"] in cv and [-5, None] in cv, cv); L.shot(o + "6_shapes.png")
 crew(12 - 0.1); N = ev("() => G.survivorNight()")

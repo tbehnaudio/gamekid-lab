@@ -6649,6 +6649,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   the current took you in sideways where the shore was nearer that way; now the way you came wins whenever it does not take you further
   out: straight in, as decided (game_swim.js). (3) No-vote play: its test filed a LOST VOTE as a note, which the journal now takes; it is
   its own kind (as the dig's). (4) Tribal at dusk: its test read the code for the old words; the code covers the Final Tribal too.
+- 2026-12-15, 04:10 (call): **The last four.** The score split and the computer player's flint run pass alone (they failed only with two
+  tests at once on this machine). Night shapes and the snail at night: tests out of date, the game fine: the start's palms moved
+  (2026-12-14), so the night test's stones and the snail's square sat on trees; and a torch stays lit until snuffed, so the test puts
+  it down to see the dark. All four pass. Every failure from the full test is now fixed or explained.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
