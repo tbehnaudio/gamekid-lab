@@ -8795,3 +8795,6 @@ all the work in a batch.")
 - Tom: "Build with minim checks." BUILT: (1) no microphone: NO MICROPHONE, then back to CONFESSIONAL or DONE; the take counts once recorded. (3) the Exile clue waits in the crate (crate.note); the first to open it gets A NOTE WAS IN THE CRATE, into the journal. (4) a posted split: 📮✕, then OK? for 4 s, takes the page back out of every journal.
 - NOT BUILT: (2) Tribal saving as it goes. Checked while building: a reload of the host's page loses far more than the vote: the boats under way and the gathering at Tribal (who is there, their stumps) live only in the page too. Saving the vote alone would bring back a vote with nobody seated. It is the same question as players on their own phones (what is kept, and where), so it goes with that talk after Friday.
 
+### 2026-12-15, 10:09: a hidden tag's dot sits over the head. BUILT
+- Tom: "When the name tag bubbles go away, can you make sure that the colored dot stays centered above their head?" Built: with the tag hidden, the tribe dot is drawn centred over the player.
+
