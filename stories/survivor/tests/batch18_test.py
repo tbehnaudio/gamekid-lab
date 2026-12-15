@@ -18,9 +18,9 @@ with sync_playwright() as p:
         pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
         if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
     # tags: a group bunched close, zoomed in
-    ev("() => { const ps = CREWVIEW.people.filter(p => p.cast).slice(0, 4); ps.forEach((p, i) => { p.x = ps[0].x + i; p.y = ps[0].y; p.trail = []; }); CREWVIEW.closeOn(ps[0].who, 4); }"); pg.wait_for_timeout(1500)
+    ev("() => { const ps = CREWVIEW.people.filter(p => p.cast).slice(0, 4); ps.forEach((p, i) => { p.x = ps[0].x + i; p.y = ps[0].y; p.trail = []; }); CREWVIEW.closeOn(ps[0].who, 2.2); }"); pg.wait_for_timeout(1500)
     t = ev("() => CREWVIEW.tags()")
-    ok("four players side by side: their tags touch and hide, the dots stay", t and len(t.get("hidden", [])) >= 2, t)
+    ok("four players side by side: their tags touch and hide", t and len(t.get("hidden", [])) >= 2, t)
     pg.screenshot(path=SH + "b18_1_tags.png")
     # after the merge: a Challenge, a player wins
     ev("() => { CREWVIEW.crew.season.merged = true; }")

@@ -8798,3 +8798,6 @@ all the work in a batch.")
 ### 2026-12-15, 10:09: a hidden tag's dot sits over the head. BUILT
 - Tom: "When the name tag bubbles go away, can you make sure that the colored dot stays centered above their head?" Built: with the tag hidden, the tribe dot is drawn centred over the player.
 
+### 2026-12-15, 10:26: no dots beside tags or over heads. BUILT
+- Tom: "Something tells me the dots are redundant." Up close the buff and the shirt show the tribe; the tag's colour shows a real player. Tom: "Ya do that." The dot beside a name tag and over a head (10:09) are gone; a hidden tag shows nothing extra. The far-out dots, standing in for players too small to see, stay.
+
