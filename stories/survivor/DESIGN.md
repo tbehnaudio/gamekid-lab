@@ -8713,4 +8713,5 @@ all the work in a batch.")
 
 ### 2026-12-15, 06:51 (call): the Beware Idol, filled in. LOGGED, NOT BUILT
 - Gap: the Beware Idol's "no vote until its condition is met" is not tracked. Bridge: LOST VOTE from Items, on and off by hand. Tom: "I like filling the gap." The fix uses what exists: picked up, the game puts a LOST VOTE in their pack and the idol is locked (no prompt at the idol call); the host taps Condition met on it (Items, In play): the LOST VOTE comes out, the idol plays like any other. Checked: on the show the finder can't vote until the condition is met (41: until all were found; 43: the beads), and gets the idol and the vote back together.
+- The flow (06:52): picked up, a LOST VOTE in the pack and the idol locked (the note says the condition, written in the builder); at each Tribal, No vote by itself, they walk to the booth and cannot vote, the idol is not offered; the condition is met in the game, the host taps Condition met in Items; from the next Tribal they vote and can play it. Tapped mid-Tribal after the vote has started: it counts from the next Tribal (C).
 
