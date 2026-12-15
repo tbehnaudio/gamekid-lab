@@ -595,3 +595,4 @@ The host runs it as the Merge event, in four steps: Bring them in; Drop your buf
 ## A player who drops mid-event (2026-12-15, 10:55; Never back BUILT 11:05, Back in NOT BUILT)
 - Never back: a step waiting on one missing player gets a host button to finish it for them (Open their buff, Open their scroll for a Shot in the Dark only, Count now). An idol or advantage is never played for anyone.
 - Back in (after Friday): a returner goes where they should be and is asked only what is still open; settled things are dropped, not stacked. Last words are the one thing kept for next login.
+- Strict in games (2026-12-15, 11:49): a challenge game, fire-making or a journey dig never pauses or waits for a dropped player; the rest play on, and a dropped fire racer loses. Votes are not games: the booth rule stands.

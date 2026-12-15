@@ -8822,3 +8822,8 @@ all the work in a batch.")
 
 ### 2026-12-15, 11:05: Never back BUILT
 - Tom: "And then do the fix." Built: Swap and Merge list the unopened as name chips under "Open for them" (a tap opens that buff; chips, not a big button each, C); the Exile ballot's Count now once one vote is in (10:39); Open their scroll beside "Waiting on" for a Shot in the Dark (10:41). Test: batch21_test.py (buff, Count now); batch17_test.py still passes.
+
+### 2026-12-15, 11:49 (call): strict on disconnects, in games. LOGGED
+- The host (through Tom): "he wants everything to be very strict for people who disconnect. And the games do not pause or wait for them to come back. The game will continue, and any players who are left not disconnected continue playing." Keeping your phone charged and connected "is part of agreeing to play".
+- Scope (Tom, asked about the booth): games only: a challenge game, fire-making, a journey dig, played against others right now. "It's not a challenge game waiting on other people who are currently playing. It's just everyone together." So the vote is not a game: a drop at the booth stays as built (back into the booth, or the host casts, 2026-12-14). Fire-making: a racer who drops loses (Tom: "if someone drops mid-fire, I think that they lose").
+- The Exile ballot tie: picking or Draw rocks is enough, no revote (Tom: "that's enough on a tie. Good bridge").
