@@ -8779,3 +8779,6 @@ all the work in a batch.")
 - Gap (checked): a vote in progress lives only in the host's open page (tc in crew.js); a reload mid-Tribal loses who voted, the votes, powers played, the read. Bridge: open the vote again, everyone revotes: unfair once votes are read. Tom: "Yes, they need to save as they go." The vote, and what else of a running event lives only in the page (the gathering, the event's steps, a revote's carry), saves with the season, so a reload picks up where it was.
 - 09:58, Tom: "Or use the database for that, like Supabase, if we ever hooked it up." For now it saves where the season already saves (the host's own browser): enough for a reload. A database matters only for a new device or a dead phone mid-Tribal; that waits for the hosting decision. Note: on 2026-12-13 Tom did not want messages kept on his own Supabase; votes are game state, so this is open to him.
 
+### 2026-12-15, 10:00 (call): players on their own phones, after Friday. LOGGED
+- Gap: the game runs on one device; nothing lets players join from their own phones. Bridge (half): the Dev Room's Firebase sync; the game already talks in messages. Tom: "We'll talk about it later ... We'll have to do it after Friday." Little things only for now.
+

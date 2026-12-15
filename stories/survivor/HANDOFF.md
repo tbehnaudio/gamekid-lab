@@ -105,6 +105,8 @@ It runs inside an event (the challenge's Play stage, or the journey). The event 
 - `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc
 
+## After Friday 2026-12-18: the design talk on players joining from their own phones (Firebase from the Dev Room, or other; what is stored; the Tribal save lives there). Until then, little things only (Tom, 2026-12-15, 10:00).
+
 ## When Discord work starts: make sure jurors at Ponderosa cannot talk to the other players, only to each other (Tom, 2026-12-15, 07:19).
 
 ## 2026-12-15: batch 17 live (Tribal and Exile; `DESIGN.md`, 05:30). A full sweep is due.
