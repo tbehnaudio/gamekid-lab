@@ -458,6 +458,11 @@
     if (n) save(); say(n ? n + (n === 1 ? ' torch is' : ' torches are') + ' at the set now.' : 'No torch to bring.'); renderPanel();
   }
   function torchesFor(S, ps) {
+    /* SPARES FOLLOW THE TRIBE (2026-12-15, the demo walk-through): the challenge area is close enough to the other Tribal set to count as
+       a trip to it, so its spare torches were laid there; at Tribal the world already had one a player, none came to this set, and the
+       computer players stood waiting with no torch. The host's spares lying at another set move to this one first. */
+    { const away = (crew.ground || []).filter(g => g.map === 'world' && LIVE.test(g.item) && g.by === 'HOST' && !S.near(g.x, g.y, S.R + 36)), need = ps.filter(p => p.cast && !hasTorch(p)).length;
+      if (away.length && need) { const spots = torchSpots(S).filter(q => !(crew.ground || []).some(g => g.map === 'world' && g.x === q.x && g.y === q.y)); away.slice(0, need).forEach(g => { const q = spots.shift(); if (!q) return; g.x = q.x; g.y = q.y; }); save(); } }
     const room = crew.season.cast.filter(c => !c.out).length - torchesInWorld(), due = ps.filter(p => p.cast && !hasTorch(p)).slice(0, Math.max(0, room)); if (!due.length) return 0;
     const spots = torchSpots(S).filter(q => !(crew.ground || []).some(g => g.map === 'world' && g.x === q.x && g.y === q.y)); let n = 0;
     due.forEach(() => { const q = spots[n]; if (!q) return; (crew.ground = crew.ground || []).push({ map: 'world', x: q.x, y: q.y, item: 'torch', by: 'HOST', crew: true }); n++; });
