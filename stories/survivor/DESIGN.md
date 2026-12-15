@@ -6657,6 +6657,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   advantages. I feel like computer players are mostly there just to test the economy ... and that's about all I care about right now."
   Decided: they play camp life by the real rules so the economy numbers come out right; idols, advantages and Tribal play are not their
   job. Replaces RULES' TODO for their hidden powers.
+- 04:50 (call): **Exile's supplies stay on Exile.** Tom asked for questions for the build. Claude: on the show, as far as known, the supplies
+  stay for the next person; pick: the pot, machete and flint stay in the crate on Exile Beach, refilled for the next exile, never taken
+  home. Tom: "Yeah, that works." Decided.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
