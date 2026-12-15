@@ -8721,3 +8721,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:59 (call): re-hiding an idol is the host's. LOGGED
 - Gap: no automatic re-hide after an idol is played. Bridge: Items, Hidden immunity idol, how it is hidden, tap the spot. Tom: "Yes, the host will do it."
 
+### 2026-12-15, 07:00 (call): an idol shows its own data. LOGGED, NOT BUILT
+- Gap: an idol past its Good until stays in the pack and nothing says so. Bridge: never offered once expired; the note can say it; the host can take it back. Filled instead: read in the backpack, an idol or advantage shows what the builder stored (when it is played, good until), short (C: "AFTER THE VOTES · TO FINAL 5"), and EXPIRED once it has run out. The data is already on the item (pw). Tom: "Yes, I want it that way."
+
