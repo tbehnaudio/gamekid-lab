@@ -8677,3 +8677,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:13 (call): the necklace is a ceremony. LOGGED, NOT BUILT
 - Gap: after the merge "Who won" picks a tribe, so the host puts the necklace on by hand. Tom: "I think it should probably be a ceremony." After the merge Who won lists players; then a 📿 button: the winner walks up to the host, the necklace goes on, a short IMMUNITY banner with their name on everyone's screen (06:20, Tom: "No, keep the banner."), they walk back.
 
+### 2026-12-15, 06:21 (call): back after a drop, straight into the booth. LOGGED, NOT BUILT
+- Gap: a player who reloads mid-vote votes from wherever the page puts them. Tom: "They should just go into the booth." On reconnect while the vote is held for them, their game puts them at the booth and the ballot opens by itself (C: no host press needed; Booth again stays as a backup); after voting they walk back to their seat.
+
