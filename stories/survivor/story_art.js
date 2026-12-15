@@ -591,6 +591,7 @@
     buff:    { name: 'BUFF', hold: false, icon: p => { p.rect(0, 3, 8, 3, IN); p.rect(1, 4, 6, 1, CR); p.px(2, 4, SK); p.px(5, 4, SK); p.rect(6, 5, 2, 2, IN); p.px(6, 5, CR); } },   // a buff, dropped: a band of cloth with a loose tail (stand-in; one picture for every colour)
     wbuff:   { name: 'WRAPPED BUFF', hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(2, 2, 4, 4, BT); p.rect(1, 3, 6, 1, CR); p.rect(3, 1, 1, 6, CR); p.px(3, 0, CR); p.px(4, 0, CR); } },   // a buff wrapped in a leaf and tied (stand-in)
     crab:    { hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 4, 4, 2, PE); p.px(0, 3, IN); p.px(7, 3, IN); p.px(0, 2, PE); p.px(7, 2, PE); p.px(1, 7, IN); p.px(3, 7, IN); p.px(4, 7, IN); p.px(6, 7, IN); p.px(3, 4, CR); p.px(5, 4, CR); } },   // (stand-in)
+    clam:    { hold: false, icon: p => { p.rect(1, 3, 6, 4, IN); p.rect(2, 4, 4, 2, PE); p.rect(1, 5, 6, 1, IN); p.px(3, 3, PE); p.px(5, 3, PE); } },   // (stand-in, 2026-12-15)
     snail:   { hold: false, icon: p => { p.rect(0, 6, 8, 2, IN); p.rect(1, 6, 6, 1, PE); p.px(0, 4, IN); p.px(0, 5, IN); p.disc(4, 3, 3, IN); p.disc(4, 3, 2, AM); p.px(4, 3, WN); p.px(3, 2, BT); } },
     cassava: { hold: false, icon: p => { p.rect(0, 4, 4, 4, IN); p.rect(2, 2, 4, 4, IN); p.rect(4, 0, 4, 4, IN); p.rect(1, 5, 2, 2, WN); p.rect(3, 3, 2, 2, WN); p.rect(5, 1, 2, 2, WN); p.px(6, 1, CR); p.px(2, 5, PE); } },
     chicken: { hold: false, icon: p => { p.disc(3, 3, 3, IN); p.disc(3, 3, 2, PE); p.px(2, 2, BT); p.px(3, 4, AM); p.rect(5, 5, 3, 3, IN); p.px(5, 5, CR); p.px(6, 6, CR); p.px(7, 6, CR); p.px(6, 7, CR); } },
@@ -637,7 +638,7 @@
   /* cooked food, and a coconut that has been opened: the same picture with a mark (two wisps of steam; the white of the nut) */
   const steamed = id => p => { G.items[id].icon(p); p.px(6, 0, CR); p.px(7, 1, CR); p.px(5, 1, CR); };
   G.defineItems({
-    fish_c: { hold: false, icon: steamed('fish') },   grub_c: { hold: false, icon: steamed('grub') }, snail_c: { hold: false, icon: steamed('snail') }, crab_c: { hold: false, icon: steamed('crab') },   // dried: the fish with its scored, dried flank
+    fish_c: { hold: false, icon: steamed('fish') },   grub_c: { hold: false, icon: steamed('grub') }, snail_c: { hold: false, icon: steamed('snail') }, clam_c: { hold: false, icon: steamed('clam') }, crab_c: { hold: false, icon: steamed('crab') },   // dried: the fish with its scored, dried flank
     cassava_c: { hold: false, icon: steamed('cassava') }, egg_c: { hold: false, icon: steamed('egg') },
     chicken_c: { hold: false, icon: steamed('chicken') }, rice_c: { hold: false, icon: steamed('rice') },
     coconut_h: { hold: false, icon: p => { p.disc(4, 4, 2, IN); p.disc(4, 4, 1, AM); p.px(3, 3, WN); p.px(4, 5, IN); } },   // husked: smaller and paler, the brown shell bare (stand-in)

@@ -89,7 +89,7 @@
   let crew = read();
   /* a game window writes the shared list too (one world: what lies about, mats, packs, palms). What only the host decides, the
      season and its schedule, stays the host's own whatever comes back from a game window */
-  const HOSTS = ['season', 'schedule', 'weather', 'play', 'jour', 'floor', 'hostPack', 'buffs', 'splits'];   // (a challenge game, a journey and the floor are the host's too: 2026-12-11)   // (the weather is the host's: Tom, 2026-12-09)
+  const HOSTS = ['season', 'schedule', 'weather', 'play', 'jour', 'floor', 'hostPack', 'buffs', 'splits', 'posts'];   // (a challenge game, a journey and the floor are the host's too: 2026-12-11)   // (the weather is the host's: Tom, 2026-12-09)
   function keepMine(c) { HOSTS.forEach(k => { if (crew && crew[k] !== undefined) c[k] = crew[k]; }); return c; }
   const SEA = window.SURVIVOR_SEASON || null;                  // setting up a season: rules, tribes, cast (season.js)
   if (SEA && !crew.season) crew.season = SEA.fresh();
@@ -3790,6 +3790,10 @@
        The counts are kept whole in every split, so the stretches on either side of it join by themselves. No names for hand splits. */
     if (scv.at != null) { const armed = scv.arm > Date.now(), at = scv.at; btn(armed ? 'OK?' : '\u2715', 'scdel', () => { if (armed) { crew.splits.splice(at, 1); scv.arm = 0; scv.at = at < crew.splits.length ? at : null; save(); } else { scv.arm = Date.now() + 4000; setTimeout(() => { if (scv.arm && scv.arm <= Date.now() + 50) { scv.arm = 0; if (tab === 'score') renderScore(); } }, 4100); } }, false, ' warn'); }
     else scv.arm = 0;
+    /* POST A SPLIT (Tom, 2026-12-15, 07:25 to 07:26): a kept split can be posted: a page in every player's journal, SCORE: the tribes ranked,
+       each with that split's own total, never what each thing gave. Not posted, it stays the host's. */
+    if (scv.at != null) { const sp = L[scv.at]; btn(sp.posted ? '📮 Posted' : '📮 Post', 'scpost', () => { const V0 = scoreView(scv.at, false), ranks = Object.keys(V0.tribes).map(k => ({ name: V0.tribes[k].name || k, total: Math.round(V0.tribes[k].total || 0) })).sort((a, b) => b.total - a.total);
+      (crew.posts = crew.posts || []).push({ id: 'post' + sp.t, t: Date.now(), name: sp.name, ranks }); sp.posted = true; save(); say(sp.name + ': posted to every journal.'); }, !!sp.posted); }
     btn('⏱ Split', 'scsplit', () => { takeSplit('Split', 'hand'); scv.at = null; }, false, ' go');
     el.appendChild(bar);
     const grid = make('div', 'thirds score3'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3');
@@ -3825,7 +3829,7 @@
      thing: it freezes everything where it is. */
   function resetAll() {
     try { localStorage.removeItem('survivor-host-save-v1'); } catch (e) { /* fine */ }   // the host's own body starts clean too: no backpack left lying from the last game (Tom, 2026-12-12)
-    crew.splits = [];                                              // the scores go back to zero, so their splits go too
+    crew.splits = []; crew.posts = [];                             // the scores go back to zero, so their splits go too (and the posted pages)
     crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.shoals = {}; crew.weather = { rain: [] };   // the wells Begin put at the camps are part of the set, not of the board: they stay
     const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};

@@ -821,7 +821,7 @@
     try { const c = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); crew = (c && Array.isArray(c.things)) ? c : { things: [] }; } catch (e) { crew = { things: [] }; }
     G.survivorNoRacks(crew);
   }
-  function crewSave() { try { const cur = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); if (cur) ['season', 'schedule', 'play', 'jour', 'floor', 'lightOn'].forEach(k => { if (cur[k] !== undefined) crew[k] = cur[k]; }); } catch (e) { /* fine */ }   // the host's own (the season, the schedule): never written back stale from here
+  function crewSave() { try { const cur = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); if (cur) ['season', 'schedule', 'play', 'jour', 'floor', 'lightOn', 'posts'].forEach(k => { if (cur[k] !== undefined) crew[k] = cur[k]; }); } catch (e) { /* fine */ }   // the host's own (the season, the schedule): never written back stale from here
     try { localStorage.setItem(CREW_KEY, JSON.stringify(crew)); } catch (e) { /* no storage: nothing to share */ } if (chan) chan.postMessage({ t: 'crew', crew }); }
   const crewAt = (map, x, y) => { const p = ISLAND.where(map, x, y); return crew.things.find(c => same(c, p)); };
   const hidden = c => c && c.holds && !c.found;
@@ -951,7 +951,14 @@
   /* (who: only that one, the auction's winner: 2026-12-14) */
   const unlocked = c => { const L = c && c.lock; if (!L) return true; if (L.who && L.who !== meName()) return false; if (L.key && !keyFor(c.id)) return false; const N = G.survivorNight && G.survivorNight(); if (L.when === 'night' && !(N && N.night)) return false; if (L.hand && F().hand !== L.hand) return false; if (L.face && G.player && G.player.dir !== L.face) return false; return true; };
   const findable = c => hidden(c) && unlocked(c);
+  /* A SNAIL UNDER A LOG TAKES TWO (Tom, 2026-12-15, 07:37): a log hiding a snail lifts only with a second player beside it; each gets one
+     (the lifter the one beneath, the helper one by the crew's gifts). What a snail gives: the belly tuning. */
+  const logMate = (c, x, y) => (G.npcs || []).find(n => n.cast && !n.host && n.map === G.mapId && Math.max(Math.abs(n.tx - x), Math.abs(n.ty - y)) <= 1) || null;
+  const logSnail = c => !!(c && c.kind === 'log' && c.holds && c.holds.type === 'snail');
   const search = (x, y, word, nothing) => { const c = crewAt(G.mapId, x, y), K = c && c.lock && c.lock.key && findable(c);   // WITH ITS KEY: one press, and the key is used up (2026-12-12)
+    if (logSnail(c) && findable(c) && !logMate(c, x, y)) return async () => { await say('IT TAKES TWO TO LIFT THIS LOG.'); };
+    const mate = logSnail(c) && findable(c) ? logMate(c, x, y) : null;
+    if (mate && !c.mateGift) { c.mateGift = true; let n = 0; const iv = setInterval(() => { if (++n > 60) { clearInterval(iv); delete c.mateGift; return; } if (!c.found || !mate.who) return; clearInterval(iv); (crew.gifts = crew.gifts || []).push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), to: mate.who, from: 'HOST', item: 'snail', t: Date.now() }); crewSave(); }, 500); }   // once it is lifted: the helper's snail
     return work(x, y, K ? 1 : findable(c) ? (c.need || 3) : 3, word, async () => { if (!findable(c)) return nothing(); const k = K ? keyFor(c.id) : null; await reveal(c, x, y); if (k && c.found) { const i = F().finds.indexOf(k); if (i >= 0) F().finds.splice(i, 1); G.autosave(); } }); };   // (the key is used up only once it has opened it)
   /* A cast member's look (season.js): the shared person, in their own hair, skin and shirt, with their tribe's buff.
      Each look is a style of its own, so the sprite store keeps them apart. The host page uses this too. */
@@ -1974,7 +1981,7 @@
   const HAND_HINT = {
     ttorch: 'A trail torch. A fire and a husk light it.', ttorch_l: 'Lit. {A2} plants it.',
     coconut: 'In its husk. Face a rock and press {A} to husk it.', coconut_h: 'Husked. Face a rock and press {A} to crack it.', coconut_o: 'Open. Press {A} to drink and eat it.',
-    fish: 'Cook it at the fire for a fuller belly.', grub: 'Cook it at the fire, or press {A} to eat it raw.', snail: 'Cook it at the fire.', crab: 'Cook it at the fire.',
+    fish: 'Cook it at the fire for a fuller belly.', grub: 'Cook it at the fire, or press {A} to eat it raw.', snail: 'Cook it at the fire.', crab: 'Cook it at the fire.', clam: 'Cook it at the fire.',
     cassava: 'It has to be cooked. Take it to the fire.', chicken: 'It has to be cooked. Take it to the fire.', egg: 'Cook it at the fire.',
     wood: 'For the fire. Face it and press {A}.', bamboo: 'For building. BUILD is in the backpack.',
     torch: 'Your torch. Dip it in the fire at Tribal Council.', torch_l: 'Lit until it is snuffed. At Tribal, put it in the holder behind a stump, then sit.'
