@@ -8711,3 +8711,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:49 (call): two Tribals in one night, the bridge. LOGGED
 - Gap: no double-Tribal button. Bridge: run Tribal through Send home for one tribe, then again for the other. Tom: "That's fine."
 
+### 2026-12-15, 06:51 (call): the Beware Idol, filled in. LOGGED, NOT BUILT
+- Gap: the Beware Idol's "no vote until its condition is met" is not tracked. Bridge: LOST VOTE from Items, on and off by hand. Tom: "I like filling the gap." The fix uses what exists: picked up, the game puts a LOST VOTE in their pack and the idol is locked (no prompt at the idol call); the host taps Condition met on it (Items, In play): the LOST VOTE comes out, the idol plays like any other. Checked: on the show the finder can't vote until the condition is met (41: until all were found; 43: the beads), and gets the idol and the vote back together.
+
