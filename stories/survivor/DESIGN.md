@@ -8751,3 +8751,6 @@ all the work in a batch.")
 ### 2026-12-15, 07:29 (call): camp-work contests, the bridge. LOGGED
 - Gap: no setup for the host's on-the-fly camp-work contest (2026-12-01: most fish, coconuts, firewood; tribe totals hidden; an edge at the next challenge). Bridge: the scoreboard's work counts by job; a split at go and at stop; the host compares and announces. Tom: "The bridge is fine."
 
+### 2026-12-15, 07:30 (call): the season shuffle, left for now. LOGGED
+- Checked: trees, palms and rocks come from the fixed world map, the same every season; only the flint moves each season. The shuffle at Begin is not built (RULES said it was). Bridge: a new cast has never seen the island. Build it with a fairness check once there are returning players. Tom: "Leave it for now."
+

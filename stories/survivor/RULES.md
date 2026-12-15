@@ -92,7 +92,7 @@ See it all on `survivor_balance.html`.
 - Bounds hold players in (BUILT 2026-12-14). At the edge you just stop, no words. Every outlined area: camps, Ponderosa, the challenge pads and field, Tribal, the oval. Your area is where the host last put you: a boat landing sets it (the area the move names, else the outline you land in); walking in never changes it; home is your camp. No outline, no edge: outside your area you walk freely. Swimmers and rafts are held by the buoys. Computer players are held the same. On the water a camp's edge is its rope: its swim area is camp ground (2026-12-14). A pier's landing covers the whole pier, worked out from the pier's tiles, never drawn by hand. The host is held too (2026-12-14): his area is where he is dropped or walked in. The bounds check (`tests/batch8_test.py`) runs with every build.
 - Other tribes can never reach your camp. After the season: bounds off, free explore a day or two.
 - Boats are set pieces. Players cannot take one.
-- TODO: resources laid out like a shuffled board each season, fair between camps, true to the island. Shuffle once at Begin for now.
+- TODO: resources laid out like a shuffled board each season, fair between camps, true to the island. NOT BUILT: the same layout every season, only the flint moves (checked 2026-12-15); left until there are returning players.
 
 ## Player basics
 - Starts with: backpack, empty canteen, map. No mat. Same plain figure, tribe-colour shirt and headband.
