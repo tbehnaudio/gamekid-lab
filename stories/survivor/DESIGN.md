@@ -6677,6 +6677,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   before the vote opens; (2) an extra vote counts in the first vote only, not in a revote (as the show played it). Tom: "when the person who
   got their vote blocked goes into the voting booth, it will not let them vote ... they'll have a message that says your vote has been
   blocked." Decided: the blocked player still walks to the booth and reads YOUR VOTE HAS BEEN BLOCKED, and no vote is cast. NOT BUILT.
+  - 04:57: Tom: "It needs to be how the show does it." Claude had said, from memory, that the show's blocked player never goes up; checked,
+    that was wrong: on the show the blocked player gets up to vote and finds the YOUR VOTE IS BLOCKED message, seen only by them, and it
+    does not say who blocked them. So Tom's way is the show's: kept, and the message never names who blocked them.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
