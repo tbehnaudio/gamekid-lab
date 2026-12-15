@@ -8652,3 +8652,6 @@ all the work in a batch.")
 
 ### 2026-12-15, 05:18 (call): the jury vote, same booth. LOGGED, NOT BUILT
 - Tom: "Yes, they should get both." The jury is sent to vote at once and each juror gets the one-take booth confessional.
+
+### 2026-12-15, 05:20 (call): who sees the booth clips. LOGGED
+- Tom: "That's a function of the host. That will be what he does. The host will have access ... to all of the confessionals sorted in the Discord." The game only posts each clip to the player's confessional channel; nothing more to build.
