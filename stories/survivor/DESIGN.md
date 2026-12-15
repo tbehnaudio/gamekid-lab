@@ -8699,3 +8699,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:39 (call): Exile still means missing Tribal. LOGGED
 - As built: on Exile they skip every event, Tribal too; the host can bring them back before Tribal for the show's way. Tom: "So isn't that fine?" Kept.
 
+### 2026-12-15, 06:40 (call): the Idol Nullifier, built in. LOGGED, NOT BUILT
+- A new effect for the builder (its preset already reads the show's rule). At the booth the holder, and only the holder, gets PLAY IT and secretly picks a name; an idol later played for that person does nothing and the votes against them count. Tom: "it should ... the person who has that in their possession ... would have the options for them automatically, and if they didn't have it, they wouldn't have those options."
+
