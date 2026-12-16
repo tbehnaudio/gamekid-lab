@@ -59,8 +59,8 @@ with sync_playwright() as p:
     b, pg, ev, errs = tribal(p); who = ev("() => CREWVIEW.tc().voters"); X = who[-1]
     vote_out(ev, pg, X); pg.click("#evgo"); pg.wait_for_timeout(400); pg.click("#evboot"); pg.wait_for_timeout(500)
     pg.click("#tab-live [data-stage=read]") if ev("() => !!document.querySelector('#tab-live [data-stage=read]') && !document.querySelector('#tab-live [data-stage=read]').disabled") else None; pg.wait_for_timeout(300)
-    if ev("() => !!document.querySelector('#stepback')"):
-        pg.click("#stepback"); pg.wait_for_timeout(900)
+    if ev("() => !!document.querySelector('#tab-live .stb.done')"):
+        ev("() => { let a = document.querySelector('#tab-live .stb.arm'); if (!a) { [...document.querySelectorAll('#tab-live .stb.done')].pop().click(); a = document.querySelector('#tab-live .stb.arm'); } a.click(); }"); pg.wait_for_timeout(900)
         st = ev("(n) => { const q = CREWVIEW.people.find(p => p.who === n); return [!!q.away, !!q.cast.gone, !!q.cast.out]; }", X)
         ok("Back a step after a boot: they are back in the game, on the map", st == [False, False, False], st)
     else: ok("Back a step is offered after a boot", False, pg.inner_text("#tab-live")[-200:])

@@ -55,6 +55,6 @@ with sync_playwright() as p:
     ok("at camp: the coconut waits at the winners' camp", "coconut" in d and d["coconut"][2] <= 16 and d["coconut"][1] > 100, put)
     ok("a trip puts nothing out, and the line says so", ev("() => (CREWVIEW.crew.ground || []).length") == g0 + 3 and "Feast" in pg.inner_text("#givenstat") and "3 prizes" in pg.inner_text("#givenstat"), pg.inner_text("#givenstat")); pg.screenshot(path=SH+"4_given.png")
     ok("the winner is fixed once the prizes are out, and the step is ticked", ev("() => [...document.querySelectorAll('#evwon button')].every(b => b.disabled) && document.querySelector('#tab-live [data-stage=result]').classList.contains('done')"))
-    click("#stepback"); ok("Back a step: the prizes come back off the ground, and the winner can be picked again", ev("() => (CREWVIEW.crew.ground || []).length") == g0 and ev("() => !document.querySelector('#evwon button').disabled"), ev("() => (CREWVIEW.crew.ground || []).length"))
+    ev("() => { let a = document.querySelector('#tab-live .stb.arm'); if (!a) { [...document.querySelectorAll('#tab-live .stb.done')].pop().click(); a = document.querySelector('#tab-live .stb.arm'); } a.click(); }"); ok("Back a step: the prizes come back off the ground, and the winner can be picked again", ev("() => (CREWVIEW.crew.ground || []).length") == g0 and ev("() => !document.querySelector('#evwon button').disabled"), ev("() => (CREWVIEW.crew.ground || []).length"))
     ok("no page errors", not errs, errs)
 print("FAILS:", fails)
