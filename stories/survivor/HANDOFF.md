@@ -106,6 +106,7 @@ It runs inside an event (the challenge's Play stage, or the journey). The event 
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc
 
 ## After Friday 2026-12-18: the design talk on players joining from their own phones (Firebase from the Dev Room, or other; what is stored; the Tribal save lives there: a host reload loses the vote, the gathering and boats under way, all held only in the page). Also the disconnect rule's waiting room (DESIGN.md, 2026-12-15, 12:27): back after a drop, a player waits until the current step ends, then rejoins; nothing settled is asked again. Read that rule before any drop question.
+## When Tom is ready: the computer players do nothing visible in camp (DESIGN.md, 2026-12-15, 19:19). Check on screen, not by job names.
 ## Next pass, when Tom says go: the Rules section goes and the visual schedule builder comes in (DESIGN.md, 2026-12-15, 16:12). Groundwork only until then. Until then, little things only (Tom, 2026-12-15, 10:00).
 
 ## When Discord work starts: make sure jurors at Ponderosa cannot talk to the other players, only to each other (Tom, 2026-12-15, 07:19).
