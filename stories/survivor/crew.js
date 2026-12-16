@@ -1745,6 +1745,7 @@
     tribalVote() { if (tc) { if (tc.order && tc.order.out && (snuff || snuffGone)) { const c = crew.season.cast.find(q => q.name === tc.order.out); if (c) c.out = false; snuffUndo(); }   // part way through the torch, or walked out and waiting to be booted: they come back too
       tc.order = null; tc.read = 0; tc.readIdx = []; run().wait = null; } }
   };
+  let stepArm = null;   // the finished step waiting for its second tap ('event:step')
   function stepBack(K, k) {                                      // undo the last step done (Tom: "you would be able to go back")
     const es = evState[K] || {}, done = es.done || {}, e = evDef(K), st = e && e.stages.find(q => q.id === k); delete done[k];
     if (st && st.undo) EVUNDO[st.undo](es);
@@ -2379,10 +2380,18 @@
     const optSt = q => !!(E && (E.stages.find(t => t.id === q) || {}).optional);   // an optional stage is never jumped to by itself: the host taps it
     const picked = K && evPicked === K + ':' + evStage && (E.stages.find(q => q.id === evStage) || {}).any;   // a ticked stage marked any, tapped by the host, stays open (the Sit out, 2026-12-14: skipped when even, still tappable)
     if (K && !E.free && !picked && (!open(evStage) || (done[evStage] && ST.some(([q]) => !done[q] && open(q) && !optSt(q))))) { const nx = ST.find(([q]) => !done[q] && open(q) && !optSt(q)); evStage = nx ? nx[0] : (ST.slice().reverse().find(([q]) => done[q]) || ST[0])[0]; }
-    ST.forEach(([k, n], i) => { const ok = open(k), b = make('button', 'c3b stb' + (k === evStage ? ' on' : '') + (ok ? '' : ' lock') + (done[k] ? ' done' : ''), '<span class="sn">' + (done[k] ? '\u2713' : i + 1) + '</span>' + esc(n)); b.type = 'button'; b.disabled = !ok; b.setAttribute('data-stage', k); b.addEventListener('click', () => { evStage = k; evPicked = K + ':' + k; renderPanel(); }); c2.appendChild(b); });
+    /* TAP A FINISHED STEP TO GO BACK TO IT (Tom, 2026-12-16, 07:03 to 07:05: "can you just tap the events"; "a tap again to confirm ...
+       like the clear board"): the first tap asks ("Go back? 3 steps"), the second undoes that step and every one after it, last first, each
+       with its own undo, and opens it. A step not reached opens on one tap. A tap never fires a step's action. (It replaces Back a step.) */
+    if (stepArm && stepArm.split(':')[0] !== K) stepArm = null;
+    ST.forEach(([k, n], i) => { const ok = open(k), armed = stepArm === K + ':' + k, back = ST.slice(i).filter(([q]) => done[q]), real = Math.max(1, back.filter(([q]) => { const s0 = E.stages.find(z => z.id === q); return s0 && (s0.undo || (!s0.doneWhen && !s0.arrive)); }).length);   // (real: the steps that will truly come undone; one that is true of the world, like they are there, stays ticked)
+      const b = make('button', 'c3b stb' + (k === evStage ? ' on' : '') + (ok ? '' : ' lock') + (done[k] ? ' done' : '') + (armed ? ' arm' : ''), armed ? '<span class="sn">\u21B6</span>Go back? ' + real + (real > 1 ? ' steps' : ' step') : '<span class="sn">' + (done[k] ? '\u2713' : i + 1) + '</span>' + esc(n)); b.type = 'button'; b.disabled = !ok && !done[k]; b.setAttribute('data-stage', k);
+      b.addEventListener('click', () => {
+        if (done[k] && !armed) { stepArm = K + ':' + k; return renderPanel(); }
+        if (done[k]) { stepArm = null; back.slice().reverse().forEach(([q]) => stepBack(K, q)); }
+        else stepArm = null;
+        evStage = k; evPicked = K + ':' + k; renderPanel(); }); c2.appendChild(b); });
     if (K && !cond.ok && cond.why) c2.appendChild(make('p', 'hint', esc(cond.why)));
-    const lastDone = ST.slice().reverse().find(([k]) => done[k]);
-    if (lastDone) { const bk = make('button', 'c3b stback', '\u2039 Back a step'); bk.type = 'button'; bk.id = 'stepback'; bk.addEventListener('click', () => { stepBack(K, lastDone[0]); evStage = lastDone[0]; renderPanel(); }); c2.appendChild(bk); }
     const foot = make('div', '');
     const stat = (html, id) => { const p = make('p', 'fstat', html); if (id) p.id = id; foot.appendChild(p); return p; };   // a status: plain words in the margin, never drawn like a button
     const big = (label, cls, fn, id) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); foot.appendChild(b); return b; };
