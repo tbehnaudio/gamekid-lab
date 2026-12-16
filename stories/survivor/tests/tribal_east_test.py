@@ -54,7 +54,7 @@ with sync_playwright() as p:
     ok("walked out: off Tribal's list, and Boot is the next button (Send home waits for it)", ev("() => CREWVIEW.gath().marks.length") == out - 1 and ev("() => !!document.querySelector('#evboot')") and ev("() => document.querySelector('#tab-live [data-stage=home]').disabled"))
     pg.wait_for_timeout(4000); pg.screenshot(path=SH + "sse_3_gone.png")
     ok("a finished step can be tapped to go back", ev("() => !!document.querySelector('#tab-live .stb.done')"))
-    ev("() => { let a = document.querySelector('#tab-live .stb.arm'); if (!a) { [...document.querySelectorAll('#tab-live .stb.done')].pop().click(); a = document.querySelector('#tab-live .stb.arm'); } a.click(); }"); pg.wait_for_timeout(900)
+    ev("() => { if (!document.querySelector('#stepgo')) [...document.querySelectorAll('#tab-live .stb.done')].pop().click(); const g = document.querySelector('#stepgo'); g.click(); document.querySelector('#stepgo').click(); }"); pg.wait_for_timeout(900)
     g = ev("() => CREWVIEW.gath()")
     ok("Back a step: they are back on Tribal's list", len(g["marks"]) == out, len(g["marks"]))
     ok("Back a step: everyone is sitting again", all(m[6] for m in g["marks"]), [m[0] for m in g["marks"] if not m[6]])
