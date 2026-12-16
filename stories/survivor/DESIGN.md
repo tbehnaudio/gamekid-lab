@@ -8952,3 +8952,7 @@ all the work in a batch.")
 ### 2026-12-15, 19:19: the computer players do nothing you can see. OPEN, to fix when Tom says
 - Tom's screen recording (3 min, Demo season): they walk about near the landing and the rocks; nobody chops, carries, builds, makes or eats. Claude had said they work, reading the job names in the code, not what shows on screen; that was wrong. Claude's own 10-minute watch agrees: bellies empty, nothing finished.
 - To find out when Tom is ready: are they stuck walking to a spot and back, do the jobs take far too long, or does the work have no animation. Not changed before the demo.
+
+### 2026-12-16, 07:03: tap a finished step to go back to it. LOGGED, NOT BUILT
+- Tom: "Instead of the back a step buttons in events can you just tap the events" (the steps); "It can be a tap again to confirm situation. Like the clear board end season etc."
+- In an event's step list: tap a finished step (✓) and it asks by itself, the tap-again way (the step reads "Go back?"); a second tap undoes every step after it, last first, each with its own undo (EVUNDO), and opens that step. A step not reached yet opens on one tap, as now. The Back a step button goes. A tap never fires a step's action (Claude's view, agreed: one mis-tap at Tribal must not send players to the booth or boot anyone).
