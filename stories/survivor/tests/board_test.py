@@ -117,7 +117,7 @@ with sync_playwright() as p:
     ok("Done talking: Talk's dot is green and Vote opens, and is picked (%s)" % dots, dots[0][2] and not dots[1][1] and ev("() => document.querySelector('#tab-live .stb.on').getAttribute('data-stage')") == 'vote')
     pg.screenshot(path=SH+"board_9b_trail.png")
     for i in range(3):   # (Fire-making sits between Talk and Vote now: back a step until Talk is open again)
-        ev("() => { let a = document.querySelector('#tab-live .stb.arm'); if (!a) { [...document.querySelectorAll('#tab-live .stb.done')].pop().click(); a = document.querySelector('#tab-live .stb.arm'); } a.click(); }"); pg.wait_for_timeout(300)
+        ev("() => { if (!document.querySelector('#stepgo')) [...document.querySelectorAll('#tab-live .stb.done')].pop().click(); const g = document.querySelector('#stepgo'); g.click(); document.querySelector('#stepgo').click(); }"); pg.wait_for_timeout(300)
         if not ev("() => document.querySelector('#tab-live [data-stage=talk]').classList.contains('done')"): break
     ok("Back a step: Talk is not done again, Vote locks", ev("() => !document.querySelector('#tab-live [data-stage=talk]').classList.contains('done') && document.querySelector('#tab-live [data-stage=vote]').disabled"))
     pg.click("#evtalkdone"); pg.wait_for_timeout(300)

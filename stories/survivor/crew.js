@@ -1745,7 +1745,7 @@
     tribalVote() { if (tc) { if (tc.order && tc.order.out && (snuff || snuffGone)) { const c = crew.season.cast.find(q => q.name === tc.order.out); if (c) c.out = false; snuffUndo(); }   // part way through the torch, or walked out and waiting to be booted: they come back too
       tc.order = null; tc.read = 0; tc.readIdx = []; run().wait = null; } }
   };
-  let stepArm = null;   // the finished step waiting for its second tap ('event:step')
+  let stepArm = 0, stepView = null;   // stepView: the finished step the host tapped to look at ('event:step'); stepArm: when Go back here turned to OK? (4 s, as Clear board)
   function stepBack(K, k) {                                      // undo the last step done (Tom: "you would be able to go back")
     const es = evState[K] || {}, done = es.done || {}, e = evDef(K), st = e && e.stages.find(q => q.id === k); delete done[k];
     if (st && st.undo) EVUNDO[st.undo](es);
@@ -2378,19 +2378,16 @@
     const open = k => { const i = ST.findIndex(q => q[0] === k); return (cond.ok || !!E.stages[i].early) && (E.free || !!E.stages[i].any || ST.slice(0, i).every(([q], j) => done[q] || !!E.stages[j].optional)); };   // (optional: a stage that never holds up the next, the Sit out)   // any: open without the stages before it done (the ceremony: they are not seated till it is over)   // (a free event's stages are each a loop of their own, picked in any order: nothing stays ticked to open the next, 2026-12-13)   // a challenge can be set up before anyone is sent to it; bringing them in is how they get there
     if (E && E.free && !open(evStage)) evStage = ST[0][0];
     const optSt = q => !!(E && (E.stages.find(t => t.id === q) || {}).optional);   // an optional stage is never jumped to by itself: the host taps it
-    const picked = K && evPicked === K + ':' + evStage && (E.stages.find(q => q.id === evStage) || {}).any;   // a ticked stage marked any, tapped by the host, stays open (the Sit out, 2026-12-14: skipped when even, still tappable)
+    const picked = K && evPicked === K + ':' + evStage && ((E.stages.find(q => q.id === evStage) || {}).any || (stepView === K + ':' + evStage && done[evStage]));   // a finished step tapped to look at stays open (2026-12-16, 07:28)   // a ticked stage marked any, tapped by the host, stays open (the Sit out, 2026-12-14: skipped when even, still tappable)
     if (K && !E.free && !picked && (!open(evStage) || (done[evStage] && ST.some(([q]) => !done[q] && open(q) && !optSt(q))))) { const nx = ST.find(([q]) => !done[q] && open(q) && !optSt(q)); evStage = nx ? nx[0] : (ST.slice().reverse().find(([q]) => done[q]) || ST[0])[0]; }
-    /* TAP A FINISHED STEP TO GO BACK TO IT (Tom, 2026-12-16, 07:03 to 07:05: "can you just tap the events"; "a tap again to confirm ...
-       like the clear board"): the first tap asks ("Go back? 3 steps"), the second undoes that step and every one after it, last first, each
-       with its own undo, and opens it. A step not reached opens on one tap. A tap never fires a step's action. (It replaces Back a step.) */
-    if (stepArm && stepArm.split(':')[0] !== K) stepArm = null;
-    ST.forEach(([k, n], i) => { const ok = open(k), armed = stepArm === K + ':' + k, back = ST.slice(i).filter(([q]) => done[q]), real = Math.max(1, back.filter(([q]) => { const s0 = E.stages.find(z => z.id === q); return s0 && (s0.undo || (!s0.doneWhen && !s0.arrive)); }).length);   // (real: the steps that will truly come undone; one that is true of the world, like they are there, stays ticked)
-      const b = make('button', 'c3b stb' + (k === evStage ? ' on' : '') + (ok ? '' : ' lock') + (done[k] ? ' done' : '') + (armed ? ' arm' : ''), armed ? '<span class="sn">\u21B6</span>Go back? ' + real + (real > 1 ? ' steps' : ' step') : '<span class="sn">' + (done[k] ? '\u2713' : i + 1) + '</span>' + esc(n)); b.type = 'button'; b.disabled = !ok && !done[k]; b.setAttribute('data-stage', k);
-      b.addEventListener('click', () => {
-        if (done[k] && !armed) { stepArm = K + ':' + k; return renderPanel(); }
-        if (done[k]) { stepArm = null; back.slice().reverse().forEach(([q]) => stepBack(K, q)); }
-        else stepArm = null;
-        evStage = k; evPicked = K + ':' + k; renderPanel(); }); c2.appendChild(b); });
+    /* TAP A FINISHED STEP TO LOOK AT IT; GO BACK HERE TO GO BACK (Tom, 2026-12-16, 07:03: "can you just tap the events"; 07:28, after the
+       two-tap list hid the steps: "Do it that way"). A tap on any step opens it; a finished one stays open to look at. Its panel has
+       Go back here (red, the right side): a tap turns it to OK? for 4 seconds, as Clear board does; OK? undoes that step and every
+       finished one after it, last first, each with its own undo. A tap on a step never fires its action. (It replaces Back a step.) */
+    if (stepView && stepView.split(':')[0] !== K) stepView = null;
+    ST.forEach(([k, n], i) => { const ok = open(k);
+      const b = make('button', 'c3b stb' + (k === evStage ? ' on' : '') + (ok ? '' : ' lock') + (done[k] ? ' done' : ''), '<span class="sn">' + (done[k] ? '\u2713' : i + 1) + '</span>' + esc(n)); b.type = 'button'; b.disabled = !ok && !done[k]; b.setAttribute('data-stage', k);
+      b.addEventListener('click', () => { stepView = done[k] ? K + ':' + k : null; stepArm = 0; evStage = k; evPicked = K + ':' + k; renderPanel(); }); c2.appendChild(b); });
     if (K && !cond.ok && cond.why) c2.appendChild(make('p', 'hint', esc(cond.why)));
     const foot = make('div', '');
     const stat = (html, id) => { const p = make('p', 'fstat', html); if (id) p.id = id; foot.appendChild(p); return p; };   // a status: plain words in the margin, never drawn like a button
@@ -2411,6 +2408,11 @@
     else if (K && !open(evStage)) { c3.appendChild(make('p', 'hint', esc(cond.why || 'Do the step before first.'))); if (E.locked) EVPANEL[E.locked](x); }
     else if (!K) c3.appendChild(make('p', 'hint', ''));
     else drawStage(E.stages.find(q => q.id === evStage), x);
+    if (K && S && S.begun && done[evStage] && stepView === K + ':' + evStage) { const i0 = ST.findIndex(q => q[0] === evStage), back = ST.slice(i0).filter(([q]) => done[q]),
+        real = Math.max(1, back.filter(([q]) => { const s0 = E.stages.find(z => z.id === q); return s0 && (s0.undo || (!s0.doneWhen && !s0.arrive)); }).length), armed = stepArm > Date.now();   // (real: the steps that truly come undone; one true of the world, like they are there, stays ticked)
+      big(armed ? 'OK? ' + real + (real > 1 ? ' steps' : ' step') : '\u21B6 Go back here', 'warn', () => {
+        if (!(stepArm > Date.now())) { stepArm = Date.now() + 4000; setTimeout(renderPanel, 4100); return renderPanel(); }
+        const k = evStage; stepArm = 0; stepView = null; back.slice().reverse().forEach(([q]) => stepBack(K, q)); evStage = k; evPicked = K + ':' + k; renderPanel(); }, 'stepgo'); }
     framed(c1, 'ev:list'); framed(c2, 'ev:st:' + K); framed(c3, 'ev:c:' + K + ':' + evStage, { foot: foot.children.length ? foot : null });
     cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
   }

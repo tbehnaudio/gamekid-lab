@@ -8958,3 +8958,10 @@ all the work in a batch.")
 - In an event's step list: tap a finished step (✓) and it asks by itself, the tap-again way (the step reads "Go back?"); a second tap undoes every step after it, last first, each with its own undo (EVUNDO), and opens that step. A step not reached yet opens on one tap, as now. The Back a step button goes. A tap never fires a step's action (Claude's view, agreed: one mis-tap at Tribal must not send players to the booth or boot anyone).
 - Built: the first tap on a finished step turns it red, "↶ Go back? N steps"; the second undoes it and every finished step after it (last first, each with its own undo) and opens it. Any finished step, not only the last (Tom: "It doesn't really make it any less safe"). Back a step is gone. N counts only the steps that will truly come undone: a step that is true of the world (they are at the challenge, the arrive step; a done-when step) stays ticked unless it has its own undo, as with Back a step before. A finished step can no longer be opened just to look at it: the first tap asks.
 - Tests: batch24_test (new), and board, boot, challenge_event, snuff_steps, tribal_east (Back a step became the two taps): pass.
+
+### 2026-12-16, 07:28: tap a finished step to look at it; Go back here in its panel. BUILT 07:45
+Tom (07:27): "the thing it is that I can't go back and look at these steps". Claude should have flagged that the two-tap list hid them. Tom: "Do it that way."
+- One tap on any step opens it. A finished step stays open to look at; nothing is undone.
+- A finished step's panel has Go back here (red, on the right). A tap turns it to "OK? N steps" for 4 seconds, as Clear board does. OK? undoes that step and every finished one after it, last first, each with its own undo. N counts only steps that truly come undone (07:40 rule kept). The red "Go back?" on the step list is gone.
+- OPEN: a finished step's own buttons (Ready on Set up) still show while looking at it. Asked Tom.
+- Tests: batch24 (rewritten), board, boot, challenge_event, snuff_steps, tribal_east: pass.
