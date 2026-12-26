@@ -105,6 +105,8 @@ It runs inside an event (the challenge's Play stage, or the journey). The event 
 - `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc
 
+## 2026-12-26: the checkup and the lighter host page are live (`DESIGN.md`, 2026-12-26). After a change to plants, camps or the set, run `python3 tools/survivor_even.py`. Next, in order: the full sweep's results; SURVIVE to its own home; then the server (one true copy of the board), then the baked map in chunks. No new features until then. Work one branch a session and log decisions in a batch.
+
 ## After Friday 2026-12-18: the design talk on players joining from their own phones (Firebase from the Dev Room, or other; what is stored; the Tribal save lives there: a host reload loses the vote, the gathering and boats under way, all held only in the page). Also the disconnect rule's waiting room (DESIGN.md, 2026-12-15, 12:27): back after a drop, a player waits until the current step ends, then rejoins; nothing settled is asked again. Read that rule before any drop question.
 ## When Tom is ready: the computer players do nothing visible in camp (DESIGN.md, 2026-12-15, 19:19). Check on screen, not by job names.
 ## Next pass, when Tom says go: the Rules section goes and the visual schedule builder comes in (DESIGN.md, 2026-12-15, 16:12). Groundwork only until then. Until then, little things only (Tom, 2026-12-15, 10:00).

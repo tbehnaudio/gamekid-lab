@@ -319,7 +319,14 @@
      used again next time, as long as the rules and the set are the same (evenKey) */
   const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + clearCorners + joinPaths + setPlant + grownPlant + woodsField0 + blobs + heightAt + inRow + JSON.stringify(PATHS) + JSON.stringify(GROW) + JSON.stringify(SET && SET.piers) + (HT ? Object.keys(HT.islands).map(k => HT.islands[k].rows.join('').length).join(',') : '') + ground0raw + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
     for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'v1:' + h; };
+  /* WORKED OUT BEFOREHAND (2026-12-26): set_even.js holds the answer, made by tools/survivor_even.py, so a first open does not have to
+     walk every camp. It is used only while its key fits (the same rules, set and code); if not, all is worked out here as before. */
+  function evenBaked() {
+    const B = window.SURVIVOR_EVEN; if (!B || B.key !== evenKey()) return false;
+    const run = a => { let v = 0; return a.map(d => (v += d)); }; EXTRA = new Map(); B.extra.forEach(([t, a]) => run(a).forEach(k => EXTRA.set(k, t)));
+    Object.assign(WELLS, B.wells); Object.assign(STANDS, B.stands); WOOD = new Set(run(B.wood)); CAMPS = B.camps; return true; }
   function evenCamps() {
+    if (evenBaked()) return;
     try { const got = JSON.parse(localStorage.getItem('survivor-even') || 'null'); if (got && got.key === evenKey()) { EXTRA = new Map(got.extra); Object.assign(WELLS, got.wells); Object.assign(STANDS, got.stands); WOOD = new Set(got.wood); CAMPS = got.camps; return; } } catch (e) { /* worked out afresh */ }
     evenWork();
     try { localStorage.setItem('survivor-even', JSON.stringify({ key: evenKey(), extra: Array.from(EXTRA.entries()), wells: WELLS, stands: STANDS, wood: Array.from(WOOD), camps: CAMPS })); } catch (e) { /* no room: worked out again next time */ }
