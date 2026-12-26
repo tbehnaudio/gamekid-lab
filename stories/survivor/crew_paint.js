@@ -227,14 +227,13 @@
     if (H.opening && (H.opening.phase === 'film1' || H.opening.phase === 'film2')) drawFilm(H.opening);
     return painted;
   }
-  function drawTrails(s, X, Y) {
-    const set = H.G.ISLAND_SET; if (!set || !set.trails) return;
-    H.ctx.lineJoin = H.ctx.lineCap = 'round';
-    [['rgba(60,40,20,.55)', 2], ['#f4dfae', 0]].forEach(([ink, more]) => {
-      H.ctx.strokeStyle = ink; H.ctx.lineWidth = Math.max(1.5, 2 * H.T * s) + more; H.ctx.beginPath();
-      set.trails.concat(set.piers || []).forEach(t => t.forEach((q, i) => { const x = X((q[0] + 0.5) * H.T), y = Y((q[1] + 0.5) * H.T); if (i) H.ctx.lineTo(x, y); else H.ctx.moveTo(x, y); }));
-      H.ctx.stroke();
-    });
+  function drawTrails(s, X, Y, c, pad) {                             // (c: the sheet to draw on, the map itself if none; pad: how far past the map's edges it reaches)
+    const set = H.G.ISLAND_SET; if (!set || !set.trails) return; c = c || H.ctx;
+    c.lineJoin = c.lineCap = 'round'; const wide = Math.max(1.5, 2 * H.T * s), m = (pad || 0) + wide + 4, lines = [];
+    set.trails.concat(set.piers || []).forEach(t => { const pts = []; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      t.forEach((q, i) => { const x = X((q[0] + 0.5) * H.T), y = Y((q[1] + 0.5) * H.T), l = pts[pts.length - 1]; if (l && i < t.length - 1 && l[0] === x && l[1] === y) return; pts.push([x, y]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+      if (x1 > -m && y1 > -m && x0 < H.W + m && y0 < H.H + m) lines.push(pts); });   // a trail wholly off the sheet is left out
+    [['rgba(60,40,20,.55)', 2], ['#f4dfae', 0]].forEach(([ink, more]) => { c.strokeStyle = ink; c.lineWidth = wide + more; c.beginPath(); lines.forEach(t => t.forEach((q, i) => { if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); })); c.stroke(); });
   }
   /* THE FAR VIEW, SMOOTH (Tom, 2026-12-11, with screenshots of the map: "I don't like how once you zoom out to a certain point, it becomes
      so jagged, isn't there a way to smooth it out even as you're zooming"). Far out the map was the chart itself: one flat square for every
@@ -270,33 +269,65 @@
         let r = 0, g = 0, b = 0, n = 0; for (let i = -2; i <= 2; i++) { const xx = x + i * dx, yy = y + i * dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; if (P.kind[yy * w + xx] !== 2) continue; const q = (yy * w + xx) * 4; r += src[q]; g += src[q + 1]; b += src[q + 2]; n++; }
         out[k] = r / n; out[k + 1] = g / n; out[k + 2] = b / n; if (!pass) t[k + 3] = 255; } }
     sx.putImageData(img, 0, 0); P.soft = soft; }
-  function drawFar(s, X, Y) {
-    const isles = (H.G.ISLAND_SET && H.G.ISLAND_SET.isles) || []; if (!H.G.islandGround || !H.G.tiles) return; const until = performance.now() + 6, M = 16;
+  function drawFar(s, X, Y, ctx, pad) {                             // works a little on the islands in sight; ctx: also paint them there. Says whether any work was done
+    pad = pad || 0; let worked = false;
+    const isles = (H.G.ISLAND_SET && H.G.ISLAND_SET.isles) || []; if (!H.G.islandGround || !H.G.tiles) return; const until = performance.now() + 6, M = 16, dots = H.T * s * H.dpr, FINE = 1 / 3;
     const ready = [];
     isles.forEach(I => { const x0 = I.box[0] - M, y0 = I.box[1] - M, w = I.box[2] - I.box[0] + 2 * M, h = I.box[3] - I.box[1] + 2 * M;
-      const xa = X(x0 * H.T), ya = Y(y0 * H.T), ww = w * H.T * s, hh = h * H.T * s; if (xa > H.W || ya > H.H || xa + ww < 0 || ya + hh < 0) return;   // off the screen: not worked on, not drawn
+      const xa = X(x0 * H.T), ya = Y(y0 * H.T), ww = w * H.T * s, hh = h * H.T * s; if (xa > H.W + pad || ya > H.H + pad || xa + ww < -pad || ya + hh < -pad) return;   // off the screen: not worked on, not drawn
       let P = farPics.get(I.name); if (!P) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; P = { cv, cx: cv.getContext('2d'), x0, y0, w, h, y: 0, pass: 0, rough: false, done: false, kind: new Uint8Array(w * h) }; farPics.set(I.name, P); }
-      if (!P.done) farWork(P, until);
+      /* DETAIL ONLY WHEN IT CAN BE SEEN (2026-12-26). The first pass looks at every fourth tile; the second at all of them (6.7 million
+         on the seven islands, a minute of work at every open). While a tile is under a third of a screen dot the second pass cannot
+         be seen, so it waits until he zooms in. */
+      if (!P.done && (!P.pass || dots >= FINE) && performance.now() < until) { farWork(P, until); worked = true; }
       if (P.rough || P.done) ready.push([P, Math.round(xa), Math.round(ya), Math.round(ww), Math.round(hh)]); });
     /* SHARP, NOT BLURRED (Tom, 2026-12-11, 23:49: "definitely looks a little better, but it's blurry"; and of the soft halo round the shore:
        "that's the glow I'm talking about"). Two things: an island whose own picture is ready has plain sea laid under it first, so the
        blended chart never glows out from behind its shore; and when a tile is a screen dot or more the picture is drawn dot for dot, so every
        edge is a hard line one tile fine. Only when many tiles share one dot is it blended. */
-    H.ctx.fillStyle = H.INK['~']; ready.forEach(q => H.ctx.fillRect(q[1], q[2], q[3], q[4]));
+    if (!ctx) return worked;
+    ctx.fillStyle = H.INK['~']; ready.forEach(q => ctx.fillRect(q[1], q[2], q[3], q[4]));
     /* CLEAR FOR LONGER (Tom, 2026-12-12: "maintain some of the fidelity and clarity of the trees and the elements ... as I zoom out because they
        get a little fuzzy"; "keep stepping it out a little more and a little more"). While a tile is still two screen dots or more, every tree
        and rock is its own sharp dot (P.cv). Only further out, where single plants would be static, is the averaged picture used (P.soft). */
-    const dots = H.T * s * H.dpr; H.ctx.imageSmoothingEnabled = dots < 1; ready.forEach(q => H.ctx.drawImage(dots >= 2 || !q[0].soft ? q[0].cv : q[0].soft, q[1], q[2], q[3], q[4])); H.ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = dots < 1; ready.forEach(q => ctx.drawImage(dots >= 2 || !q[0].soft ? q[0].cv : q[0].soft, q[1], q[2], q[3], q[4])); ctx.imageSmoothingEnabled = true;
+    return worked;
   }
   const farState = () => [...farPics.entries()].map(([name, P]) => ({ name, done: P.done, rough: P.rough, w: P.w, h: P.h }));
+  /* THE FAR MAP IS ONE SHEET (2026-12-26). The sea, the islands and every trail were drawn afresh sixty times a second with nothing moving. Now
+     they are drawn on a sheet a little bigger than the map, and the sheet is slid along as he drags; it is drawn again when he drags past
+     its edge, when he has zoomed, and now and then while an island's picture is still being worked out. During a pinch the map is drawn
+     straight, as before. People, boats, things and names are drawn over it every frame, as before. */
+  const sheet = { cv: null, key: '', x: 0, y: 0, s: 0, at: 0, stale: false }, TM = 100;
+  function farSheet(s, soft, X, Y, back) {
+    const B = sheet, still = B.s === s; B.s = s; if (!still) { B.key = ''; back(H.ctx, X, Y, 0); return; }
+    const vx = Math.round(H.view.x), vy = Math.round(H.view.y), now = performance.now(), key = [s, H.W, H.H, H.dpr, H.mode, H.T].join();
+    let fresh = B.key !== key || Math.abs(vx - B.x) > TM || Math.abs(vy - B.y) > TM;
+    if (!fresh && soft) { if (drawFar(s, X, Y, null, TM)) B.stale = true; else if (B.stale) fresh = true; if (B.stale && now - B.at > 250) fresh = true; }
+    if (fresh) {
+      if (!B.cv) B.cv = document.createElement('canvas');
+      const w = Math.ceil((H.W + 2 * TM) * H.dpr), h = Math.ceil((H.H + 2 * TM) * H.dpr); if (B.cv.width !== w || B.cv.height !== h) { B.cv.width = w; B.cv.height = h; }
+      const c = B.cv.getContext('2d', { alpha: false }); B.key = key; B.x = vx; B.y = vy; B.at = now;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = H.INK['~']; c.fillRect(0, 0, w, h); c.setTransform(H.dpr, 0, 0, H.dpr, TM * H.dpr, TM * H.dpr);
+      B.stale = !!back(c, wx => Math.round(vx + wx * s), wy => Math.round(vy + wy * s), TM);
+    }
+    H.ctx.drawImage(B.cv, vx - B.x - TM, vy - B.y - TM, B.cv.width / H.dpr, B.cv.height / H.dpr);
+  }
   function drawIsland(s, X, Y) {
     const S = H.G.islandScale, CH = H.G.islandChart;
-    if (!H.chartBox.pic) { H.chartBox.pic = document.createElement('canvas'); H.chartBox.pic.width = CH[0].length; H.chartBox.pic.height = CH.length; const c = H.chartBox.pic.getContext('2d'); CH.forEach((row, y) => { for (let x = 0; x < row.length; x++) { c.fillStyle = H.INK[row[x]] || '#c8ebc0'; c.fillRect(x, y, 1, 1); } }); }
+    if (!H.chartBox.pic) {                                         // the whole chart in one piece of picture data (a call to the painter for each of its dots took most of a second at every open: 2026-12-26)
+      const pic = document.createElement('canvas'), w = CH[0].length, h = CH.length, c = pic.getContext('2d'); pic.width = w; pic.height = h;
+      const rgb = {}, of = k => rgb[k] || (rgb[k] = [1, 3, 5].map(i => parseInt((H.INK[k] || '#c8ebc0').substr(i, 2), 16)));
+      const img = c.createImageData(w, h), d = img.data; for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const q = of(CH[y][x]); d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255; }
+      c.putImageData(img, 0, 0); H.chartBox.pic = pic; }
     const tp = H.T * s, far = tp < (H.SEA_SET() ? H.FAR : 2.5), soft = far && H.SEA_SET();
-    if (soft) { H.ctx.imageSmoothingEnabled = true; H.ctx.imageSmoothingQuality = 'high'; }   // far out the chart's big squares are blended, never drawn as blocks (they only show until an island's own picture is ready)
-    H.ctx.drawImage(H.chartBox.pic, X(0), Y(0), Math.round(S.across * H.T * s), Math.round(S.down * H.T * s));
-    if (soft) { drawFar(s, X, Y); H.ctx.imageSmoothingEnabled = false; }
-    if (far) { drawTrails(s, X, Y); return; }
+    /* far out the chart's big squares are blended, never drawn as blocks (they only show until an island's own picture is ready) */
+    const back = (c, x, y, pad) => { if (soft) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; }
+      c.drawImage(H.chartBox.pic, x(0), y(0), Math.round(S.across * H.T * s), Math.round(S.down * H.T * s));
+      let worked = false; if (soft) { worked = drawFar(s, x, y, c, pad); c.imageSmoothingEnabled = false; }
+      if (far) drawTrails(s, x, y, c, pad); return worked; };
+    if (far) { farSheet(s, soft, X, Y, back); return; }
+    back(H.ctx, X, Y, 0);
     const lod = tp >= 9 ? 16 : 4, block = S.CS * H.T;
     const cx0 = Math.max(0, Math.floor(-H.view.x / s / block)), cy0 = Math.max(0, Math.floor(-H.view.y / s / block));
     const cx1 = Math.min(Math.floor(S.across / S.CS), Math.floor((H.W - H.view.x) / s / block)), cy1 = Math.min(Math.floor(S.down / S.CS), Math.floor((H.H - H.view.y) / s / block));
